@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <h2 class="mb-3" th:text="${titulo}">Nueva reserva</h2>
+
+  <div class="card"><div class="card-body">
+    <form th:action="@{/reservas/guardar}" th:object="${reserva}" method="post" novalidate>
+      <input type="hidden" th:field="*{id}">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="cliente" class="form-label">Cliente *</label>
+          <select id="cliente" th:field="*{cliente.id}" class="form-select"
+                  th:classappend="${#fields.hasErrors('cliente.id')} ? 'is-invalid'">
+            <option value="">-- Selecciona --</option>
+            <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombre}">Piero Lazo</option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{cliente.id}"></div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="zona" class="form-label">Zona *</label>
+          <select id="zona" th:field="*{zona.id}" class="form-select"
+                  th:classappend="${#fields.hasErrors('zona.id')} ? 'is-invalid'">
+            <option value="">-- Selecciona --</option>
+            <option th:each="z : ${zonas}" th:value="${z.id}" th:text="${z.nombre + ' (capacidad ' + z.capacidad + ')'}">Terraza</option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{zona.id}"></div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="fecha" class="form-label">Fecha *</label>
+          <input type="date" id="fecha" th:field="*{fecha}" class="form-control"
+                 th:classappend="${#fields.hasErrors('fecha')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{fecha}"></div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="hora" class="form-label">Hora *</label>
+          <input type="time" id="hora" th:field="*{hora}" class="form-control"
+                 th:classappend="${#fields.hasErrors('hora')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{hora}"></div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="numPersonas" class="form-label">N.º de personas *</label>
+          <input type="number" min="1" id="numPersonas" th:field="*{numPersonas}" class="form-control"
+                 th:classappend="${#fields.hasErrors('numPersonas')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{numPersonas}"></div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="estado" class="form-label">Estado *</label>
+          <select id="estado" th:field="*{estado}" class="form-select"
+                  th:classappend="${#fields.hasErrors('estado')} ? 'is-invalid'">
+            <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}">Pendiente</option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{estado}"></div>
+        </div>
+
+        <div class="col-md-8">
+          <label for="nota" class="form-label">Nota</label>
+          <input type="text" id="nota" th:field="*{nota}" class="form-control" maxlength="200"
+                 th:classappend="${#fields.hasErrors('nota')} ? 'is-invalid'" placeholder="Cumpleaños, alergias, silla para bebé…">
+          <div class="invalid-feedback" th:errors="*{nota}"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-brasa"><i class="bi bi-save"></i> Guardar</button>
+        <a th:href="@{/reservas}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="m-0">Reservas</h2>
+    <a th:href="@{/reservas/nueva}" class="btn btn-brasa"><i class="bi bi-calendar-plus"></i> Nueva reserva</a>
+  </div>
+
+  <form class="row g-2 mb-3" th:action="@{/reservas}" method="get">
+    <div class="col-sm-6 col-md-4">
+      <select name="estado" class="form-select" onchange="this.form.submit()">
+        <option value="">Todos los estados</option>
+        <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}" th:selected="${e == estadoSel}">Pendiente</option>
+      </select>
+    </div>
+  </form>
+
+  <div class="card"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr>
+        <th>#</th><th>Cliente</th><th>Zona</th><th>Fecha</th><th>Hora</th><th class="text-center">Personas</th><th>Estado</th><th>Nota</th><th class="text-end">Acciones</th>
+      </tr></thead>
+      <tbody>
+        <tr th:each="r : ${reservas}">
+          <td th:text="${r.id}">1</td>
+          <td class="fw-semibold" th:text="${r.cliente.nombre}">Piero</td>
+          <td th:text="${r.zona.nombre}">Terraza</td>
+          <td th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}">10/10/2026</td>
+          <td th:text="${#temporals.format(r.hora, 'HH:mm')}">13:00</td>
+          <td class="text-center" th:text="${r.numPersonas}">4</td>
+          <td><span class="badge" th:classappend="'text-bg-' + ${r.estado.color}" th:text="${r.estado.etiqueta}">Pendiente</span></td>
+          <td class="text-muted small" th:text="${r.nota}">—</td>
+          <td class="text-end text-nowrap">
+            <a th:href="@{/reservas/{id}/editar(id=${r.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar"
+                    data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                    th:attr="data-url=@{/reservas/{id}/eliminar(id=${r.id})},data-nombre='la reserva #' + ${r.id} + ' de ' + ${r.cliente.nombre}"><i class="bi bi-trash3"></i></button>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(reservas)}"><td colspan="9" class="text-center text-muted py-4">No hay reservas para mostrar.</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+
+  <div class="mt-3">
+    <a th:href="@{/}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+  </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalEliminar}"></div>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

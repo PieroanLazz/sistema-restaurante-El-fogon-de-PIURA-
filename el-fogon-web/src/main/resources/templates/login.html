@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar Sesión')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <div class="display-6 text-warning mb-2"><i class="bi bi-fire"></i></div>
+            <h3 class="fw-bold">Iniciar Sesión</h3>
+            <p class="text-muted small">Ingresa tus credenciales para acceder a tu cuenta en El Fogón de Piura</p>
+          </div>
+
+          <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+              <label for="correo" class="form-label">Correo electrónico</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" id="correo" name="correo" class="form-control" placeholder="ejemplo@correo.com" required autofocus>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="contrasena" class="form-label">Contraseña</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-key"></i></span>
+                <input type="password" id="contrasena" name="contrasena" class="form-control" placeholder="••••••••" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-brasa w-100 py-2 fw-semibold">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
+            </button>
+          </form>
+
+          <hr class="my-4">
+
+          <div class="bg-light p-3 rounded small text-muted">
+            <strong><i class="bi bi-info-circle me-1"></i> Cuentas de prueba:</strong>
+            <ul class="mb-0 mt-1 ps-3">
+              <li><code>piero@correo.com</code> / <code>1234</code></li>
+              <li><code>maria@correo.com</code> / <code>1234</code></li>
+              <li><code>carlos@correo.com</code> / <code>1234</code></li>
+            </ul>
+          </div>
+
+          <div class="text-center mt-3 small">
+            ¿No tienes cuenta? <a th:href="@{/clientes/nuevo}" class="fw-semibold">Regístrate como nuevo cliente</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
+

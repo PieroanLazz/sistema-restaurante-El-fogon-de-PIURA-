@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Emitir Comprobante · Pedido #' + ${pedido.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white d-flex align-items-center justify-content-between py-3">
+          <h4 class="mb-0 fs-5"><i class="bi bi-file-earmark-ruled me-2 text-warning"></i>Validar datos para Emisión de Comprobante</h4>
+          <span class="badge text-bg-warning">Pedido #<span th:text="${pedido.id}">1</span></span>
+        </div>
+        <div class="card-body p-4">
+
+          <div class="alert alert-light border d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <div class="fw-semibold text-muted small">TOTAL DEL PEDIDO:</div>
+              <div class="fs-4 fw-bold text-danger">S/ <span th:text="${pedido.total}">0.00</span></div>
+            </div>
+            <div class="text-end">
+              <span class="badge" th:classappend="'text-bg-' + ${pedido.estado.color}" th:text="${pedido.estado.etiqueta}">Estado</span>
+              <div class="text-muted small mt-1" th:text="${pedido.modalidad.etiqueta}">Modalidad</div>
+            </div>
+          </div>
+
+          <form th:action="@{/pedidos/{id}/comprobante/generar(id=${pedido.id})}" method="post" id="formComprobante" target="_blank">
+
+            <div class="row g-3">
+              <!-- Tipo de Comprobante -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Tipo de Comprobante <span class="text-danger">*</span></label>
+                <div class="btn-group w-100" role="group">
+                  <input type="radio" class="btn-check" name="tipoComprobante" id="tipoBoleta" value="BOLETA"
+                         th:checked="${datos.tipoComprobante == 'BOLETA' or datos.tipoComprobante == null}">
+                  <label class="btn btn-outline-primary" for="tipoBoleta"><i class="bi bi-receipt me-1"></i> Boleta de Venta</label>
+
+                  <input type="radio" class="btn-check" name="tipoComprobante" id="tipoFactura" value="FACTURA"
+                         th:checked="${datos.tipoComprobante == 'FACTURA'}">
+                  <label class="btn btn-outline-primary" for="tipoFactura"><i class="bi bi-building me-1"></i> Factura Electrónica</label>
+                </div>
+              </div>
+
+              <!-- Tipo de Documento de Identidad -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold" id="lblTipoDoc">Tipo de Documento</label>
+                <select name="tipoDocIdentidad" id="selTipoDoc" class="form-select">
+                  <option value="DNI" selected>DNI (8 dígitos)</option>
+                  <option value="RUC">RUC (11 dígitos)</option>
+                  <option value="CE">Carnet de Extranjería</option>
+                  <option value="PASAPORTE">Pasaporte</option>
+                </select>
+              </div>
+
+              <!-- Número de Documento (DNI/RUC) -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold" id="lblNumDoc">Número de Documento (DNI) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+                  <input type="text" name="numDocIdentidad" id="inputNumDoc" class="form-control"
+                         placeholder="Ingresa 8 dígitos del DNI" maxlength="11" required
+                         pattern="[0-9]{8,11}">
+                </div>
+                <div class="form-text" id="helpDoc">Para Boleta ingresa DNI (8 dígitos).</div>
+              </div>
+
+              <!-- Nombre Completo o Razón Social -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold" id="lblNombre">Nombres y Apellidos completos <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input type="text" name="nombreCompleto" id="inputNombre" class="form-control"
+                         th:value="${datos.nombreCompleto}" required maxlength="100">
+                </div>
+              </div>
+
+              <!-- Correo de facturación -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Correo Electrónico (para envío de comprobante)</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" name="correo" class="form-control"
+                         th:value="${datos.correo}" maxlength="100">
+                </div>
+              </div>
+
+              <!-- Teléfono -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Teléfono / Celular</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                  <input type="text" name="telefono" class="form-control"
+                         th:value="${datos.telefono}" maxlength="15">
+                </div>
+              </div>
+
+              <!-- Dirección Fiscal / Domicilio -->
+              <div class="col-12">
+                <label class="form-label fw-semibold" id="lblDireccion">Dirección</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                  <input type="text" name="direccion" class="form-control"
+                         th:value="${datos.direccion}" placeholder="Dirección fiscal o domicilio del cliente" maxlength="150">
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+              <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Volver al pedido
+              </a>
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Confirmar y Generar PDF
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const rBoleta = document.getElementById('tipoBoleta');
+  const rFactura = document.getElementById('tipoFactura');
+  const selTipoDoc = document.getElementById('selTipoDoc');
+  const inputNumDoc = document.getElementById('inputNumDoc');
+  const lblNumDoc = document.getElementById('lblNumDoc');
+  const lblNombre = document.getElementById('lblNombre');
+  const helpDoc = document.getElementById('helpDoc');
+
+  function actualizarTipoComprobante() {
+    if (rFactura.checked) {
+      selTipoDoc.value = 'RUC';
+      selTipoDoc.disabled = true;
+      lblNumDoc.innerHTML = 'Número de RUC <span class="text-danger">*</span>';
+      lblNombre.innerHTML = 'Razón Social de la Empresa <span class="text-danger">*</span>';
+      inputNumDoc.placeholder = 'Ingresa 11 dígitos del RUC';
+      inputNumDoc.pattern = '[0-9]{11}';
+      inputNumDoc.maxLength = 11;
+      helpDoc.textContent = 'Para Factura se requiere RUC de 11 dígitos.';
+    } else {
+      selTipoDoc.disabled = false;
+      if (selTipoDoc.value === 'RUC') selTipoDoc.value = 'DNI';
+      actualizarDocIdentidad();
+    }
+  }
+
+  function actualizarDocIdentidad() {
+    if (rFactura.checked) return;
+    const tipo = selTipoDoc.value;
+    if (tipo === 'DNI') {
+      lblNumDoc.innerHTML = 'Número de DNI <span class="text-danger">*</span>';
+      inputNumDoc.placeholder = 'Ingresa 8 dígitos del DNI';
+      inputNumDoc.pattern = '[0-9]{8}';
+      inputNumDoc.maxLength = 8;
+      helpDoc.textContent = 'DNI debe contener exactamente 8 dígitos numéricos.';
+    } else {
+      lblNumDoc.innerHTML = 'Número de ' + tipo + ' <span class="text-danger">*</span>';
+      inputNumDoc.placeholder = 'Ingresa número de documento';
+      inputNumDoc.pattern = '.{4,15}';
+      inputNumDoc.maxLength = 15;
+      helpDoc.textContent = 'Documento de identidad del cliente.';
+    }
+    lblNombre.innerHTML = 'Nombres y Apellidos completos <span class="text-danger">*</span>';
+  }
+
+  rBoleta.addEventListener('change', actualizarTipoComprobante);
+  rFactura.addEventListener('change', actualizarTipoComprobante);
+  selTipoDoc.addEventListener('change', actualizarDocIdentidad);
+
+  // Inicializar
+  actualizarTipoComprobante();
+});
+</script>
+</body>
+</html>
+

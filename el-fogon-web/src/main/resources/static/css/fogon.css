@@ -1,0 +1,28 @@
+/* Paleta heredada del Avance 1/2: brasa, algarrobo, arena y tinta */
+:root {
+  --tinta: #2A2118;
+  --brasa: #B34A2C;
+  --algarrobo: #A8823C;
+  --arena: #F3ECDC;
+  --bs-body-bg: var(--arena);
+  --bs-body-color: var(--tinta);
+  --bs-link-color: var(--brasa);
+  --bs-link-hover-color: #8f3a21;
+}
+body { background: var(--arena); color: var(--tinta); }
+.navbar-fogon { background: var(--tinta); }
+.navbar-fogon .navbar-brand { color: var(--arena); font-weight: 700; letter-spacing: .3px; }
+.navbar-fogon .navbar-brand span { color: var(--algarrobo); }
+.navbar-fogon .nav-link { color: rgba(243, 236, 220, .75); }
+.navbar-fogon .nav-link:hover { color: #fff; }
+.navbar-fogon .nav-link.active { color: #fff; border-bottom: 2px solid var(--brasa); }
+.btn-brasa { background: var(--brasa); border-color: var(--brasa); color: #fff; }
+.btn-brasa:hover { background: #8f3a21; border-color: #8f3a21; color: #fff; }
+.btn-algarrobo { background: var(--algarrobo); border-color: var(--algarrobo); color: #fff; }
+.btn-algarrobo:hover { background: #8a6a2e; border-color: #8a6a2e; color: #fff; }
+.card { border: 0; box-shadow: 0 1px 4px rgba(42, 33, 24, .12); }
+.table thead th { background: var(--tinta); color: #fff; font-weight: 600; border: 0; }
+.stat-card .num { font-size: 2.2rem; font-weight: 700; color: var(--brasa); line-height: 1; }
+.hero { background: linear-gradient(135deg, var(--tinta) 0%, #4a3626 100%); color: var(--arena); border-radius: .75rem; }
+.hero h1 span { color: var(--algarrobo); }
+footer.pie { color: rgba(42, 33, 24, .6); font-size: .875rem; }

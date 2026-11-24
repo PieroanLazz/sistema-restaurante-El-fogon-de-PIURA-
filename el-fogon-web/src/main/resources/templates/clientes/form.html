@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <h2 class="mb-3" th:text="${titulo}">Nuevo cliente</h2>
+
+  <div class="card"><div class="card-body">
+    <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post" novalidate>
+      <input type="hidden" th:field="*{id}">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="nombre" class="form-label">Nombre completo *</label>
+          <input type="text" id="nombre" th:field="*{nombre}" class="form-control" maxlength="100"
+                 th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="correo" class="form-label">Correo *</label>
+          <input type="email" id="correo" th:field="*{correo}" class="form-control" maxlength="100"
+                 th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{correo}"></div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="contrasena" class="form-label">Contraseña *</label>
+          <input type="password" id="contrasena" th:field="*{contrasena}" class="form-control" maxlength="100"
+                 th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{contrasena}"></div>
+          <div class="form-text">Mínimo 4 caracteres. Se cifrará cuando se implemente Spring Security.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="telefono" class="form-label">Teléfono</label>
+          <input type="tel" id="telefono" th:field="*{telefono}" class="form-control" maxlength="9" placeholder="9 dígitos"
+                 th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{telefono}"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-brasa"><i class="bi bi-save"></i> Guardar</button>
+        <a th:href="@{/clientes}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

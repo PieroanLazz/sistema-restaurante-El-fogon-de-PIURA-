@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <h2 class="mb-3" th:text="${titulo}">Nueva zona</h2>
+
+  <div class="card"><div class="card-body">
+    <form th:action="@{/zonas/guardar}" th:object="${zona}" method="post" novalidate>
+      <input type="hidden" th:field="*{id}">
+
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="nombre" class="form-label">Nombre *</label>
+          <input type="text" id="nombre" th:field="*{nombre}" class="form-control" maxlength="40"
+                 th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+        <div class="col-md-4">
+          <label for="capacidad" class="form-label">Capacidad (personas) *</label>
+          <input type="number" min="1" id="capacidad" th:field="*{capacidad}" class="form-control"
+                 th:classappend="${#fields.hasErrors('capacidad')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{capacidad}"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-brasa"><i class="bi bi-save"></i> Guardar</button>
+        <a th:href="@{/zonas}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <h2 class="mb-3" th:text="${titulo}">Nueva categoría</h2>
+
+  <div class="card"><div class="card-body">
+    <form th:action="@{/categorias/guardar}" th:object="${categoria}" method="post" novalidate>
+      <input type="hidden" th:field="*{id}">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="nombre" class="form-label">Nombre *</label>
+          <input type="text" id="nombre" th:field="*{nombre}" class="form-control" maxlength="40"
+                 th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-brasa"><i class="bi bi-save"></i> Guardar</button>
+        <a th:href="@{/categorias}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

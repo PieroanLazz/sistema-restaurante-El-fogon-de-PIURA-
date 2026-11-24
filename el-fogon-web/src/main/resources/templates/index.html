@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <section class="hero p-4 p-md-5 mb-4">
+    <h1 class="display-5 fw-bold">El Fogón <span>de Piura</span></h1>
+    <p class="lead mb-3" th:if="${usuarioLogueado != null}">
+      ¡Hola, <span class="text-warning fw-bold" th:text="${usuarioLogueado.nombre}">Usuario</span>! Sesión activa como cliente.
+    </p>
+    <p class="lead mb-3" th:if="${usuarioLogueado == null}">Panel de administración del restaurante: carta, reservas, clientes y zonas del local.</p>
+    <a th:href="@{/reservas/nueva}" class="btn btn-brasa btn-lg me-2"><i class="bi bi-calendar-plus"></i> Nueva reserva</a>
+    <a th:href="@{/pedidos/nuevo}" class="btn btn-outline-light btn-lg me-2"><i class="bi bi-cart-plus"></i> Nuevo pedido</a>
+    <a th:href="@{/platos/nuevo}" class="btn btn-outline-light btn-lg"><i class="bi bi-plus-circle"></i> Nuevo plato</a>
+  </section>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num" th:text="${totalPlatos}">0</div><div class="text-muted">Platos en la carta</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num" th:text="${platosDisponibles}">0</div><div class="text-muted">Platos disponibles</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num" th:text="${reservasPendientes}">0</div><div class="text-muted">Reservas pendientes</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num" th:text="${totalClientes}">0</div><div class="text-muted">Clientes registrados</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num" th:text="${pedidosPendientes}">0</div><div class="text-muted">Pedidos en proceso</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num" th:text="${pedidosEntregados}">0</div><div class="text-muted">Pedidos entregados</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+      <a th:href="@{/platos}" class="card h-100 text-decoration-none"><div class="card-body">
+        <h5><i class="bi bi-egg-fried"></i> Platos</h5><p class="text-muted mb-0">Gestiona la carta, precios y disponibilidad.</p>
+      </div></a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <a th:href="@{/reservas}" class="card h-100 text-decoration-none"><div class="card-body">
+        <h5><i class="bi bi-calendar-check"></i> Reservas</h5><p class="text-muted mb-0">Registra y confirma reservas por zona del local.</p>
+      </div></a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <a th:href="@{/clientes}" class="card h-100 text-decoration-none"><div class="card-body">
+        <h5><i class="bi bi-people"></i> Clientes</h5><p class="text-muted mb-0">Datos de contacto de quienes reservan.</p>
+      </div></a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <a th:href="@{/pedidos}" class="card h-100 text-decoration-none"><div class="card-body">
+        <h5><i class="bi bi-cart3"></i> Pedidos</h5><p class="text-muted mb-0">Gestión de delivery, cobro y entrega.</p>
+      </div></a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <a th:href="@{/pedidos/reportes}" class="card h-100 text-decoration-none"><div class="card-body">
+        <h5><i class="bi bi-graph-up"></i> Reportes</h5><p class="text-muted mb-0">Ventas por mes y por año.</p>
+      </div></a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

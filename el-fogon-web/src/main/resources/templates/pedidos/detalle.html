@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedido #' + ${pedido.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="m-0"><i class="bi bi-receipt me-1"></i>Pedido #<span th:text="${pedido.id}">1</span></h2>
+    <div>
+      <a th:href="@{/pedidos/{id}/comprobante/emitir(id=${pedido.id})}" class="btn btn-success">
+        <i class="bi bi-file-earmark-check me-1"></i>Emitir / Validar Comprobante
+      </a>
+      <a th:href="@{/pedidos/{id}/boleta(id=${pedido.id})}" class="btn btn-outline-success ms-1" title="Descarga rápida directa">
+        <i class="bi bi-file-earmark-pdf"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <!-- Info del pedido -->
+    <div class="col-md-6">
+      <div class="card h-100"><div class="card-body">
+        <h5 class="card-title"><i class="bi bi-info-circle me-1"></i>Información del Pedido</h5>
+        <table class="table table-borderless mb-0">
+          <tr><td class="fw-semibold" style="width:40%">Cliente:</td><td th:text="${pedido.cliente.nombre}">Piero</td></tr>
+          <tr><td class="fw-semibold">Correo:</td><td th:text="${pedido.cliente.correo}">piero@correo.com</td></tr>
+          <tr th:if="${pedido.cliente.telefono != null}"><td class="fw-semibold">Teléfono:</td><td th:text="${pedido.cliente.telefono}">987654321</td></tr>
+          <tr><td class="fw-semibold">Modalidad:</td><td th:text="${pedido.modalidad.etiqueta}">Delivery</td></tr>
+          <tr th:if="${pedido.direccion != null}"><td class="fw-semibold">Dirección:</td><td th:text="${pedido.direccion}">Av. Grau 123</td></tr>
+          <tr><td class="fw-semibold">Fecha:</td><td th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}">10/10/2026 13:00</td></tr>
+          <tr th:if="${pedido.cupon != null}"><td class="fw-semibold">Cupón:</td><td><span class="badge text-bg-info" th:text="${pedido.cupon.codigo}">FOGON5</span> (-S/ <span th:text="${pedido.descuento}">5.00</span>)</td></tr>
+        </table>
+      </div></div>
+    </div>
+
+    <!-- Estado y acciones -->
+    <div class="col-md-6">
+      <div class="card h-100"><div class="card-body">
+        <h5 class="card-title"><i class="bi bi-gear me-1"></i>Estado del Pedido</h5>
+        <p class="mb-3">Estado actual:
+          <span class="badge fs-6" th:classappend="'text-bg-' + ${pedido.estado.color}" th:text="${pedido.estado.etiqueta}">Recibido</span>
+        </p>
+        <form th:action="@{/pedidos/{id}/estado(id=${pedido.id})}" method="post" class="d-flex gap-2 flex-wrap">
+          <select name="estado" class="form-select" style="max-width:220px">
+            <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}" th:selected="${e == pedido.estado}">Estado</option>
+          </select>
+          <button type="submit" class="btn btn-brasa"><i class="bi bi-arrow-repeat me-1"></i>Cambiar Estado</button>
+        </form>
+
+        <!-- Botón rápido para ENTREGADO -->
+        <div class="mt-3" th:if="${pedido.estado.name() != 'ENTREGADO'}">
+          <form th:action="@{/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+            <input type="hidden" name="estado" value="ENTREGADO">
+            <button type="submit" class="btn btn-success btn-lg w-100">
+              <i class="bi bi-check-circle-fill me-1"></i>Marcar como ENTREGADO y Cobrar
+            </button>
+          </form>
+        </div>
+        <div th:if="${pedido.estado.name() == 'ENTREGADO'}" class="mt-3">
+          <div class="alert alert-success mb-0">
+            <i class="bi bi-check-circle-fill me-1"></i> <strong>Pedido entregado y cobrado.</strong>
+            <br>Descarga el comprobante con el botón de arriba.
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Detalle de platos -->
+  <div class="card mb-4"><div class="card-body">
+    <h5 class="card-title"><i class="bi bi-list-ul me-1"></i>Detalle del Pedido</h5>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr>
+          <th>#</th><th>Plato</th><th class="text-center">Cantidad</th>
+          <th class="text-end">P. Unitario</th><th class="text-end">Subtotal</th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="d, st : ${pedido.detalles}">
+            <td th:text="${st.count}">1</td>
+            <td class="fw-semibold" th:text="${d.plato.nombre}">Cebiche</td>
+            <td class="text-center" th:text="${d.cantidad}">1</td>
+            <td class="text-end" th:text="'S/ ' + ${d.precioUnitario}">S/ 28.00</td>
+            <td class="text-end" th:text="'S/ ' + ${d.subtotalLinea}">S/ 28.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="4" class="text-end">Subtotal:</td><td class="text-end" th:text="'S/ ' + ${pedido.subtotal}">S/ 74.00</td></tr>
+          <tr th:if="${pedido.envio.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+            <td colspan="4" class="text-end">Envío:</td><td class="text-end" th:text="'S/ ' + ${pedido.envio}">S/ 6.00</td>
+          </tr>
+          <tr th:if="${pedido.descuento.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+            <td colspan="4" class="text-end text-danger">Descuento:</td><td class="text-end text-danger" th:text="'- S/ ' + ${pedido.descuento}">- S/ 5.00</td>
+          </tr>
+          <tr class="table-light">
+            <td colspan="4" class="text-end fw-bold fs-5">TOTAL:</td>
+            <td class="text-end fw-bold fs-5 text-danger" th:text="'S/ ' + ${pedido.total}">S/ 75.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div></div>
+
+  <div class="d-flex justify-content-between">
+    <a th:href="@{/pedidos}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver a pedidos</a>
+    <a th:href="@{/pedidos/{id}/comprobante/emitir(id=${pedido.id})}" class="btn btn-success btn-lg">
+      <i class="bi bi-file-earmark-ruled me-1"></i>Validar datos y Generar Comprobante PDF
+    </a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
+

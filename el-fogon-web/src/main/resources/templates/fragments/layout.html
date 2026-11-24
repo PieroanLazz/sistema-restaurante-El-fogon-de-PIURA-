@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- ====== HEAD común (Bootstrap 5 por CDN) ====== -->
+<head th:fragment="head(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' · El Fogón de Piura'">El Fogón de Piura</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link th:href="@{/css/fogon.css}" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ====== BARRA DE NAVEGACIÓN responsiva ====== -->
+<nav th:fragment="navbar(activo)" class="navbar navbar-expand-lg navbar-fogon mb-4" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand" th:href="@{/}"><i class="bi bi-fire"></i> El Fogón <span>de Piura</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+            aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'inicio'} ? 'active'" th:href="@{/}">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'platos'} ? 'active'" th:href="@{/platos}">Platos</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'categorias'} ? 'active'" th:href="@{/categorias}">Categorías</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'reservas'} ? 'active'" th:href="@{/reservas}">Reservas</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'zonas'} ? 'active'" th:href="@{/zonas}">Zonas</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'clientes'} ? 'active'" th:href="@{/clientes}">Clientes</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'pedidos'} ? 'active'" th:href="@{/pedidos}"><i class="bi bi-cart3 me-1"></i>Pedidos</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'reportes'} ? 'active'" th:href="@{/pedidos/reportes}"><i class="bi bi-graph-up me-1"></i>Reportes</a></li>
+      </ul>
+
+      <!-- Sesión de Usuario -->
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li th:if="${usuarioLogueado != null}" class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle text-light" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle text-warning me-1"></i><span th:text="${usuarioLogueado.nombre}">Usuario</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenu">
+            <li><h6 class="dropdown-header" th:text="${usuarioLogueado.correo}">correo</h6></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" th:href="@{/logout}"><i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión</a></li>
+          </ul>
+        </li>
+        <li th:if="${usuarioLogueado == null}" class="nav-item">
+          <a class="btn btn-sm btn-outline-warning text-nowrap" th:classappend="${activo == 'login'} ? 'active'" th:href="@{/login}">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ====== MENSAJES (flash attributes) ====== -->
+<div th:fragment="mensajes">
+  <div th:if="${ok}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-1"></i><span th:text="${ok}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+</div>
+
+<!-- ====== VENTANA MODAL de confirmación para eliminar ====== -->
+<div th:fragment="modalEliminar" class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="formEliminar">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-trash3 text-danger me-1"></i>Confirmar eliminación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        ¿Seguro que deseas eliminar <strong id="modalNombre"></strong>? Esta acción no se puede deshacer.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====== PIE + SCRIPTS ====== -->
+<footer th:fragment="pie" class="pie text-center py-4 mt-5">
+  <div>El Fogón de Piura · APF3 · Marcos de Desarrollo Web · UTP</div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Pasa la URL y el nombre del registro al modal de eliminación
+    const modalEliminar = document.getElementById('modalEliminar');
+    if (modalEliminar) {
+      modalEliminar.addEventListener('show.bs.modal', function (ev) {
+        const btn = ev.relatedTarget;
+        document.getElementById('formEliminar').setAttribute('action', btn.getAttribute('data-url'));
+        document.getElementById('modalNombre').textContent = btn.getAttribute('data-nombre');
+      });
+    }
+  </script>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorías')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="m-0"><i class="bi bi-tags-fill me-2 text-warning"></i>Categorías de la carta</h2>
+      <p class="text-muted small mb-0">Selecciona una categoría para explorar sus platos disponibles en tiempo real.</p>
+    </div>
+    <div>
+      <a th:href="@{/platos/nuevo}" class="btn btn-outline-dark me-2"><i class="bi bi-egg-fried me-1"></i>Nuevo plato</a>
+      <a th:href="@{/categorias/nueva}" class="btn btn-brasa"><i class="bi bi-plus-circle me-1"></i>Nueva categoría</a>
+    </div>
+  </div>
+
+  <!-- Pestañas/Pills interactivas de Categorías -->
+  <div class="d-flex gap-2 flex-wrap mb-4 pb-2 border-bottom">
+    <a th:each="c : ${categorias}"
+       th:href="@{/categorias(idSel=${c.id})}"
+       class="btn btn-sm px-3 py-2 rounded-pill fw-semibold shadow-sm"
+       th:classappend="${catSeleccionada != null and catSeleccionada.id == c.id} ? 'btn-brasa' : 'btn-light border'">
+      <i class="bi bi-bookmark-check me-1" th:if="${catSeleccionada != null and catSeleccionada.id == c.id}"></i>
+      <span th:text="${c.nombre}">Categoría</span>
+    </a>
+  </div>
+
+  <div class="row g-4" th:if="${catSeleccionada != null}">
+    <!-- Columna Izquierda: Platos contenidos en la Categoría seleccionada -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0 fw-bold">
+              <i class="bi bi-menu-button-wide text-danger me-2"></i>Platos en "<span th:text="${catSeleccionada.nombre}">Categoría</span>"
+            </h5>
+            <small class="text-muted" th:text="${#lists.size(platosDeCategoria)} + ' platos registrados'"></small>
+          </div>
+          <a th:href="@{/platos/nuevo}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus"></i> Agregar a esta categoría</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light"><tr>
+                <th>Plato</th><th>Descripción</th><th class="text-end">Precio</th><th class="text-center">Estado</th><th class="text-end">Acción</th>
+              </tr></thead>
+              <tbody>
+                <tr th:each="p : ${platosDeCategoria}">
+                  <td class="fw-semibold text-nowrap">
+                    <i class="bi bi-check2-circle text-success me-1"></i><span th:text="${p.nombre}">Nombre</span>
+                  </td>
+                  <td class="text-muted small" th:text="${p.descripcion != null ? p.descripcion : 'Sin descripción'}">Desc</td>
+                  <td class="text-end fw-bold text-nowrap" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 2)}">S/ 0.00</td>
+                  <td class="text-center">
+                    <span th:if="${p.disponible}" class="badge text-bg-success">Disponible</span>
+                    <span th:unless="${p.disponible}" class="badge text-bg-secondary">Agotado</span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <a th:href="@{/platos/{id}/editar(id=${p.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(platosDeCategoria)}">
+                  <td colspan="5" class="text-center text-muted py-5">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    No hay platos en esta categoría todavía.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Gestión y Edición de la lista de categorías -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 fw-bold"><i class="bi bi-gear-fill text-secondary me-2"></i>Gestión de Categorías</h5>
+        </div>
+        <div class="list-group list-group-flush">
+          <div th:each="c : ${categorias}" 
+               class="list-group-item d-flex justify-content-between align-items-center py-3"
+               th:classappend="${catSeleccionada.id == c.id} ? 'bg-light fw-bold' : ''">
+            <a th:href="@{/categorias(idSel=${c.id})}" class="text-decoration-none text-dark d-flex align-items-center flex-grow-1">
+              <i class="bi bi-folder2-open me-2 text-warning"></i>
+              <span th:text="${c.nombre}">Categoría</span>
+            </a>
+            <div class="d-flex gap-1">
+              <a th:href="@{/categorias/{id}/editar(id=${c.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar"
+                      data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                      th:attr="data-url=@{/categorias/{id}/eliminar(id=${c.id})},data-nombre=${c.nombre}"><i class="bi bi-trash3"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a th:href="@{/}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+  </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalEliminar}"></div>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <h2 class="mb-3" th:text="${titulo}">Nuevo plato</h2>
+
+  <div class="card"><div class="card-body">
+    <form th:action="@{/platos/guardar}" th:object="${plato}" method="post" novalidate>
+      <input type="hidden" th:field="*{id}">
+
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="nombre" class="form-label">Nombre *</label>
+          <input type="text" id="nombre" th:field="*{nombre}" class="form-control"
+                 th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" maxlength="80">
+          <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="categoria" class="form-label">Categoría *</label>
+          <select id="categoria" th:field="*{categoria.id}" class="form-select"
+                  th:classappend="${#fields.hasErrors('categoria.id')} ? 'is-invalid'">
+            <option value="">-- Selecciona --</option>
+            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Marinos</option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{categoria.id}"></div>
+        </div>
+
+        <div class="col-12">
+          <label for="descripcion" class="form-label">Descripción</label>
+          <textarea id="descripcion" th:field="*{descripcion}" rows="2" class="form-control"
+                    th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'" maxlength="200"></textarea>
+          <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="precio" class="form-label">Precio (S/) *</label>
+          <input type="number" step="0.01" min="0" id="precio" th:field="*{precio}" class="form-control"
+                 th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{precio}"></div>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="disponible" th:field="*{disponible}">
+            <label class="form-check-label" for="disponible">Disponible en la carta</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-brasa"><i class="bi bi-save"></i> Guardar</button>
+        <a th:href="@{/platos}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

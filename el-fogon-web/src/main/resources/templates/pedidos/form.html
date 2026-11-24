@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo Pedido')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h2 class="mb-3"><i class="bi bi-cart-plus me-1"></i>Nuevo Pedido</h2>
+
+  <form th:action="@{/pedidos/guardar}" method="post" id="formPedido">
+    <div class="row g-3">
+      <!-- Cliente -->
+      <div class="col-md-6" id="divCliente">
+        <label class="form-label fw-semibold" id="lblCliente">Cliente *</label>
+        <select name="idCliente" id="selCliente" class="form-select">
+          <option value="">-- Cliente en Mesa (Genérico) --</option>
+          <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombre}">Cliente</option>
+        </select>
+        <div class="form-text small" id="helpCliente">En mesa es opcional; los datos del cliente se validarán al momento de cobrar la boleta/factura.</div>
+      </div>
+
+      <!-- Modalidad -->
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Modalidad *</label>
+        <select name="modalidad" id="selModalidad" class="form-select" required>
+          <option th:each="m : ${modalidades}" th:value="${m}" th:text="${m.etiqueta}"
+                  th:selected="${modalidadPrevia != null and modalidadPrevia == m}">Modalidad</option>
+        </select>
+      </div>
+
+      <!-- Cupón -->
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Cupón (opcional)</label>
+        <input type="text" name="codigoCupon" class="form-control" placeholder="Ej: FOGON5" maxlength="20">
+      </div>
+
+      <!-- Dirección o Mesa -->
+      <div class="col-12" id="divDireccion">
+        <label class="form-label fw-semibold" id="lblDireccion">Dirección de entrega / Ubicación *</label>
+        <input type="text" name="direccion" id="inputDireccion" class="form-control"
+               th:value="${direccionPrevia}" placeholder="Av. / Calle, número, o Mesa" maxlength="150">
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <h5 class="mb-3"><i class="bi bi-egg-fried me-1"></i>Selecciona los platos</h5>
+
+    <div class="card"><div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr>
+          <th>Plato</th><th>Categoría</th><th class="text-end">Precio</th><th style="width:120px" class="text-center">Cantidad</th><th class="text-end">Subtotal</th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="pl : ${platosDisp}">
+            <td class="fw-semibold" th:text="${pl.nombre}">Cebiche</td>
+            <td th:text="${pl.categoria.nombre}">Marinos</td>
+            <td class="text-end" th:text="'S/ ' + ${pl.precio}">S/ 28.00</td>
+            <td class="text-center">
+              <input type="hidden" th:name="'idPlatos'" th:value="${pl.id}">
+              <input type="number" th:name="'cantidades'" class="form-control form-control-sm text-center input-cant"
+                     value="0" min="0" max="50" th:data-precio="${pl.precio}">
+            </td>
+            <td class="text-end subtotal-linea">S/ 0.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <td colspan="4" class="text-end fw-bold">Total estimado:</td>
+            <td class="text-end fw-bold fs-5 text-danger" id="totalEstimado">S/ 0.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div></div>
+
+    <div class="d-flex justify-content-between mt-4">
+      <a th:href="@{/pedidos}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+      <button type="submit" class="btn btn-brasa btn-lg"><i class="bi bi-check-circle me-1"></i>Registrar Pedido</button>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const selMod = document.getElementById('selModalidad');
+  const divDir = document.getElementById('divDireccion');
+  const inputDir = document.getElementById('inputDireccion');
+
+  function toggleDir() {
+    const mod = selMod.value;
+    const lbl = document.getElementById('lblDireccion');
+    const selCliente = document.getElementById('selCliente');
+    const lblCliente = document.getElementById('lblCliente');
+    const helpCliente = document.getElementById('helpCliente');
+
+    if (mod === 'DELIVERY') {
+      divDir.style.display = '';
+      inputDir.required = true;
+      lbl.textContent = 'Dirección de entrega *';
+      inputDir.placeholder = 'Av. / Calle, número, referencia';
+      selCliente.required = true;
+      lblCliente.innerHTML = 'Cliente *';
+      helpCliente.textContent = 'Para delivery es obligatorio seleccionar el cliente registrado.';
+    } else if (mod === 'MESA') {
+      divDir.style.display = '';
+      inputDir.required = true;
+      lbl.textContent = 'Mesa / Ubicación en el restaurante *';
+      if (!inputDir.value) inputDir.placeholder = 'Ej: Mesa 2 - Salón principal';
+      selCliente.required = false;
+      lblCliente.innerHTML = 'Cliente (Opcional en mesa)';
+      helpCliente.textContent = 'No hace falta registrar cliente ahora; sus datos (DNI/RUC) se ingresarán al cobrar.';
+    } else {
+      divDir.style.display = 'none';
+      inputDir.required = false;
+      selCliente.required = true;
+      lblCliente.innerHTML = 'Cliente *';
+      helpCliente.textContent = 'Cliente registrado.';
+    }
+  }
+  selMod.addEventListener('change', toggleDir);
+  toggleDir();
+
+  // Cálculo de totales en tiempo real
+  const inputs = document.querySelectorAll('.input-cant');
+  inputs.forEach(input => {
+    input.addEventListener('input', calcular);
+  });
+
+  function calcular() {
+    let total = 0;
+    inputs.forEach(input => {
+      const cant = parseInt(input.value) || 0;
+      const precio = parseFloat(input.dataset.precio) || 0;
+      const sub = cant * precio;
+      const fila = input.closest('tr');
+      fila.querySelector('.subtotal-linea').textContent = 'S/ ' + sub.toFixed(2);
+      total += sub;
+    });
+    document.getElementById('totalEstimado').textContent = 'S/ ' + total.toFixed(2);
+  }
+
+  // Validar que al menos un plato tenga cantidad > 0
+  document.getElementById('formPedido').addEventListener('submit', function(e) {
+    let tieneAlguno = false;
+    inputs.forEach(input => {
+      if (parseInt(input.value) > 0) tieneAlguno = true;
+    });
+    if (!tieneAlguno) {
+      e.preventDefault();
+      alert('Debes agregar al menos un plato al pedido.');
+    }
+  });
+});
+</script>
+</body>
+</html>
+
