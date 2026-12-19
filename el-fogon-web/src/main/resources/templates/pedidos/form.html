@@ -7,23 +7,26 @@
 <main class="container">
   <div th:replace="~{fragments/layout :: mensajes}"></div>
 
-  <h2 class="mb-3"><i class="bi bi-cart-plus me-1"></i>Nuevo Pedido</h2>
+  <h2 class="mb-3"><i class="bi bi-cart-plus me-1"></i>Nuevo pedido</h2>
 
   <form th:action="@{/pedidos/guardar}" method="post" id="formPedido">
     <div class="row g-3">
       <!-- Cliente -->
-      <div class="col-md-6" id="divCliente">
-        <label class="form-label fw-semibold" id="lblCliente">Cliente *</label>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="selCliente" id="lblCliente">Cliente</label>
         <select name="idCliente" id="selCliente" class="form-select">
-          <option value="">-- Cliente en Mesa (Genérico) --</option>
-          <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombre}">Cliente</option>
+          <option value="">-- Sin cliente registrado (solo en mesa) --</option>
+          <option th:each="c : ${clientes}" th:value="${c.id}"
+                  th:text="${c.nombre + (c.telefono != null ? ' · ' + c.telefono : '')}">Cliente</option>
         </select>
-        <div class="form-text small" id="helpCliente">En mesa es opcional; los datos del cliente se validarán al momento de cobrar la boleta/factura.</div>
+        <div class="form-text small" id="helpCliente">
+          En mesa es opcional. Para delivery o recojo debes seleccionar un cliente registrado.
+        </div>
       </div>
 
       <!-- Modalidad -->
       <div class="col-md-3">
-        <label class="form-label fw-semibold">Modalidad *</label>
+        <label class="form-label fw-semibold" for="selModalidad">Modalidad *</label>
         <select name="modalidad" id="selModalidad" class="form-select" required>
           <option th:each="m : ${modalidades}" th:value="${m}" th:text="${m.etiqueta}"
                   th:selected="${modalidadPrevia != null and modalidadPrevia == m}">Modalidad</option>
@@ -32,52 +35,90 @@
 
       <!-- Cupón -->
       <div class="col-md-3">
-        <label class="form-label fw-semibold">Cupón (opcional)</label>
-        <input type="text" name="codigoCupon" class="form-control" placeholder="Ej: FOGON5" maxlength="20">
+        <label class="form-label fw-semibold" for="inputCupon">Cupón (opcional)</label>
+        <input type="text" name="codigoCupon" id="inputCupon" class="form-control"
+               placeholder="Ej: FOGON10" maxlength="20" autocomplete="off">
       </div>
 
-      <!-- Dirección o Mesa -->
-      <div class="col-12" id="divDireccion">
-        <label class="form-label fw-semibold" id="lblDireccion">Dirección de entrega / Ubicación *</label>
+      <!-- Mesa (solo modalidad MESA) -->
+      <div class="col-md-6" id="divMesa">
+        <label class="form-label fw-semibold" for="selMesa">Mesa *</label>
+        <select name="idMesa" id="selMesa" class="form-select">
+          <option value="">-- Selecciona una mesa --</option>
+          <option th:each="m : ${mesas}" th:value="${m.id}"
+                  th:text="${m.etiqueta + ' · ' + m.capacidad + ' personas'}"
+                  th:selected="${mesaPrevia != null and mesaPrevia.id == m.id}">Mesa</option>
+        </select>
+        <div class="form-text small" id="helpMesa">La mesa debe estar libre (sin otro pedido activo).</div>
+        <div th:if="${#lists.isEmpty(mesas)}" class="form-text text-danger">
+          No hay mesas activas configuradas. Pide a administración que registre mesas en Zonas y mesas.
+        </div>
+      </div>
+
+      <!-- Dirección (solo DELIVERY) -->
+      <div class="col-md-6" id="divDireccion">
+        <label class="form-label fw-semibold" for="inputDireccion" id="lblDireccion">Dirección de entrega *</label>
         <input type="text" name="direccion" id="inputDireccion" class="form-control"
-               th:value="${direccionPrevia}" placeholder="Av. / Calle, número, o Mesa" maxlength="150">
+               th:value="${direccionPrevia}" placeholder="Av. / Calle, número, referencia" maxlength="150">
+        <div class="form-text small" id="helpDireccion">Obligatoria para pedidos con delivery.</div>
+      </div>
+
+      <!-- Notas -->
+      <div class="col-12">
+        <label class="form-label fw-semibold" for="inputNotas">Notas para cocina / entrega (opcional)</label>
+        <input type="text" name="notas" id="inputNotas" class="form-control" maxlength="300"
+               placeholder="Sin ají, sin cebolla, tocar el timbre, etc.">
       </div>
     </div>
 
     <hr class="my-4">
 
-    <h5 class="mb-3"><i class="bi bi-egg-fried me-1"></i>Selecciona los platos</h5>
+    <h5 class="mb-3"><i class="bi bi-egg-fried me-1"></i>Selecciona los platos (solo disponibles)</h5>
 
-    <div class="card"><div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead><tr>
-          <th>Plato</th><th>Categoría</th><th class="text-end">Precio</th><th style="width:120px" class="text-center">Cantidad</th><th class="text-end">Subtotal</th>
-        </tr></thead>
-        <tbody>
-          <tr th:each="pl : ${platosDisp}">
-            <td class="fw-semibold" th:text="${pl.nombre}">Cebiche</td>
-            <td th:text="${pl.categoria.nombre}">Marinos</td>
-            <td class="text-end" th:text="'S/ ' + ${pl.precio}">S/ 28.00</td>
-            <td class="text-center">
-              <input type="hidden" th:name="'idPlatos'" th:value="${pl.id}">
-              <input type="number" th:name="'cantidades'" class="form-control form-control-sm text-center input-cant"
-                     value="0" min="0" max="50" th:data-precio="${pl.precio}">
-            </td>
-            <td class="text-end subtotal-linea">S/ 0.00</td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr class="table-light">
-            <td colspan="4" class="text-end fw-bold">Total estimado:</td>
-            <td class="text-end fw-bold fs-5 text-danger" id="totalEstimado">S/ 0.00</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div></div>
+    <div th:if="${#lists.isEmpty(platosDisp)}" class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle me-1"></i> No hay platos disponibles en este momento.
+      <a th:href="@{/platos}" class="alert-link">Gestionar disponibilidad</a>.
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(platosDisp)}">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Plato</th>
+              <th>Categoría</th>
+              <th class="text-end">Precio</th>
+              <th style="width:130px" class="text-center">Cantidad</th>
+              <th class="text-end">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="pl : ${platosDisp}">
+              <td class="fw-semibold" th:text="${pl.nombre}">Cebiche</td>
+              <td><span class="badge text-bg-secondary" th:text="${pl.categoria.nombre}">Marinos</span></td>
+              <td class="text-end" th:text="'S/ ' + ${#numbers.formatDecimal(pl.precio, 1, 2)}">S/ 28.00</td>
+              <td class="text-center">
+                <input type="hidden" name="idPlatos" th:value="${pl.id}">
+                <input type="number" name="cantidades" class="form-control form-control-sm text-center input-cant"
+                       value="0" min="0" max="99" th:data-precio="${pl.precio}">
+              </td>
+              <td class="text-end subtotal-linea">S/ 0.00</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-light">
+              <td colspan="4" class="text-end fw-bold">Total estimado de platos:</td>
+              <td class="text-end fw-bold fs-5 text-danger" id="totalEstimado">S/ 0.00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="form-text small mt-2">El envío (delivery) y el descuento del cupón se calculan al guardar el pedido.</div>
 
     <div class="d-flex justify-content-between mt-4">
       <a th:href="@{/pedidos}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver</a>
-      <button type="submit" class="btn btn-brasa btn-lg"><i class="bi bi-check-circle me-1"></i>Registrar Pedido</button>
+      <button type="submit" class="btn btn-brasa btn-lg"><i class="bi bi-check-circle me-1"></i>Registrar pedido</button>
     </div>
   </form>
 </main>
@@ -87,48 +128,44 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const selMod = document.getElementById('selModalidad');
+  const selCliente = document.getElementById('selCliente');
   const divDir = document.getElementById('divDireccion');
   const inputDir = document.getElementById('inputDireccion');
+  const divMesa = document.getElementById('divMesa');
+  const selMesa = document.getElementById('selMesa');
+  const lblCliente = document.getElementById('lblCliente');
+  const helpCliente = document.getElementById('helpCliente');
 
-  function toggleDir() {
+  function toggleCampos() {
     const mod = selMod.value;
-    const lbl = document.getElementById('lblDireccion');
-    const selCliente = document.getElementById('selCliente');
-    const lblCliente = document.getElementById('lblCliente');
-    const helpCliente = document.getElementById('helpCliente');
+    const esDelivery = mod === 'DELIVERY';
+    const esMesa = mod === 'MESA';
 
-    if (mod === 'DELIVERY') {
-      divDir.style.display = '';
-      inputDir.required = true;
-      lbl.textContent = 'Dirección de entrega *';
-      inputDir.placeholder = 'Av. / Calle, número, referencia';
-      selCliente.required = true;
-      lblCliente.innerHTML = 'Cliente *';
-      helpCliente.textContent = 'Para delivery es obligatorio seleccionar el cliente registrado.';
-    } else if (mod === 'MESA') {
-      divDir.style.display = '';
-      inputDir.required = true;
-      lbl.textContent = 'Mesa / Ubicación en el restaurante *';
-      if (!inputDir.value) inputDir.placeholder = 'Ej: Mesa 2 - Salón principal';
-      selCliente.required = false;
-      lblCliente.innerHTML = 'Cliente (Opcional en mesa)';
-      helpCliente.textContent = 'No hace falta registrar cliente ahora; sus datos (DNI/RUC) se ingresarán al cobrar.';
+    divDir.style.display = esDelivery ? '' : 'none';
+    inputDir.required = esDelivery;
+
+    divMesa.style.display = esMesa ? '' : 'none';
+    selMesa.required = esMesa;
+
+    selCliente.required = !esMesa;
+    if (esMesa) {
+      lblCliente.textContent = 'Cliente (opcional en mesa)';
+      helpCliente.textContent = 'Puedes dejar el pedido a nombre de la mesa; los datos del cliente se piden al cobrar.';
+    } else if (esDelivery) {
+      lblCliente.textContent = 'Cliente *';
+      helpCliente.textContent = 'Selecciona el cliente registrado para el delivery.';
     } else {
-      divDir.style.display = 'none';
-      inputDir.required = false;
-      selCliente.required = true;
-      lblCliente.innerHTML = 'Cliente *';
-      helpCliente.textContent = 'Cliente registrado.';
+      lblCliente.textContent = 'Cliente *';
+      helpCliente.textContent = 'Selecciona el cliente registrado que recogerá el pedido.';
     }
   }
-  selMod.addEventListener('change', toggleDir);
-  toggleDir();
 
-  // Cálculo de totales en tiempo real
+  selMod.addEventListener('change', toggleCampos);
+  toggleCampos();
+
+  // Cálculo de subtotales y total estimado en tiempo real
   const inputs = document.querySelectorAll('.input-cant');
-  inputs.forEach(input => {
-    input.addEventListener('input', calcular);
-  });
+  inputs.forEach(input => input.addEventListener('input', calcular));
 
   function calcular() {
     let total = 0;
@@ -143,7 +180,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('totalEstimado').textContent = 'S/ ' + total.toFixed(2);
   }
 
-  // Validar que al menos un plato tenga cantidad > 0
   document.getElementById('formPedido').addEventListener('submit', function(e) {
     let tieneAlguno = false;
     inputs.forEach(input => {
@@ -158,4 +194,3 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 </body>
 </html>
-

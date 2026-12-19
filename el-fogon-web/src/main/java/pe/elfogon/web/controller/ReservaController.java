@@ -41,13 +41,8 @@ public class ReservaController {
     }
 
     @GetMapping("/nueva")
-    public String nueva(Model model, jakarta.servlet.http.HttpSession session) {
-        Reserva r = new Reserva();
-        Object user = session.getAttribute("usuarioLogueado");
-        if (user instanceof Cliente c) {
-            r.setCliente(c);
-        }
-        model.addAttribute("reserva", r);
+    public String nueva(Model model) {
+        model.addAttribute("reserva", new Reserva());
         return formulario(model, "Nueva reserva");
     }
 
@@ -86,8 +81,12 @@ public class ReservaController {
             return formulario(model, reserva.getId() == null ? "Nueva reserva" : "Editar reserva");
         }
         boolean nueva = reserva.getId() == null;
-        reservas.guardar(reserva);
-        flash.addFlashAttribute("ok", nueva ? "Reserva registrada correctamente." : "Reserva actualizada correctamente.");
+        try {
+            reservas.guardar(reserva);
+            flash.addFlashAttribute("ok", nueva ? "Reserva registrada correctamente." : "Reserva actualizada correctamente.");
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/reservas";
     }
 

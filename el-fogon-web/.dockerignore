@@ -1,0 +1,16 @@
+target
+.git
+.gitignore
+.idea
+.vscode
+docs
+sql
+*.md
+iniciar.bat
+docker-compose.yml
+Dockerfile
+.dockerignore
+docker-compose*.yml
+mvnw
+mvnw.cmd
+.mvn

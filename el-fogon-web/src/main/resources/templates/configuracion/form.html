@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Configuración')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="m-0"><i class="bi bi-gear me-1"></i>Configuración del negocio</h2>
+      <p class="text-muted small mb-0">Estos datos se usan en la carta pública, el cálculo del envío y los comprobantes PDF.</p>
+    </div>
+    <span class="text-muted small" th:if="${configuracion.actualizadoEn != null}">
+      Última actualización: <span th:text="${#temporals.format(configuracion.actualizadoEn, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</span>
+    </span>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-4">
+      <form th:action="@{/configuracion}" th:object="${configuracion}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+
+        <h5 class="fw-bold mb-3"><i class="bi bi-shop me-1 text-brasa"></i>Datos del restaurante</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="nombreComercial" class="form-label fw-semibold">Nombre comercial *</label>
+            <input type="text" id="nombreComercial" th:field="*{nombreComercial}" class="form-control" maxlength="100"
+                   th:classappend="${#fields.hasErrors('nombreComercial')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{nombreComercial}"></div>
+          </div>
+          <div class="col-md-6">
+            <label for="razonSocial" class="form-label fw-semibold">Razón social *</label>
+            <input type="text" id="razonSocial" th:field="*{razonSocial}" class="form-control" maxlength="120"
+                   th:classappend="${#fields.hasErrors('razonSocial')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{razonSocial}"></div>
+          </div>
+          <div class="col-md-4">
+            <label for="ruc" class="form-label fw-semibold">RUC *</label>
+            <input type="text" id="ruc" th:field="*{ruc}" class="form-control" maxlength="11"
+                   inputmode="numeric" placeholder="11 dígitos"
+                   th:classappend="${#fields.hasErrors('ruc')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{ruc}"></div>
+          </div>
+          <div class="col-md-8">
+            <label for="direccion" class="form-label fw-semibold">Dirección</label>
+            <input type="text" id="direccion" th:field="*{direccion}" class="form-control" maxlength="150"
+                   th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{direccion}"></div>
+          </div>
+          <div class="col-md-4">
+            <label for="telefono" class="form-label fw-semibold">Teléfono</label>
+            <input type="text" id="telefono" th:field="*{telefono}" class="form-control" maxlength="20"
+                   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{telefono}"></div>
+          </div>
+          <div class="col-md-8">
+            <label for="correo" class="form-label fw-semibold">Correo electrónico</label>
+            <input type="email" id="correo" th:field="*{correo}" class="form-control" maxlength="100"
+                   th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{correo}"></div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="fw-bold mb-3"><i class="bi bi-cash-coin me-1 text-brasa"></i>Moneda, impuestos y envío</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <label for="simboloMoneda" class="form-label fw-semibold">Símbolo de moneda *</label>
+            <input type="text" id="simboloMoneda" th:field="*{simboloMoneda}" class="form-control" maxlength="5"
+                   th:classappend="${#fields.hasErrors('simboloMoneda')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{simboloMoneda}"></div>
+          </div>
+          <div class="col-md-3">
+            <label for="igv" class="form-label fw-semibold">IGV (%) *</label>
+            <input type="number" id="igv" th:field="*{igv}" class="form-control" step="0.01" min="0" max="100"
+                   th:classappend="${#fields.hasErrors('igv')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{igv}"></div>
+            <div class="form-text small">Los precios de la carta incluyen IGV.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="costoEnvio" class="form-label fw-semibold">Costo de envío *</label>
+            <input type="number" id="costoEnvio" th:field="*{costoEnvio}" class="form-control" step="0.01" min="0" max="999.99"
+                   th:classappend="${#fields.hasErrors('costoEnvio')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{costoEnvio}"></div>
+            <div class="form-text small">Se aplica solo a pedidos con delivery.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="mensajePie" class="form-label fw-semibold">Mensaje al pie del comprobante</label>
+            <input type="text" id="mensajePie" th:field="*{mensajePie}" class="form-control" maxlength="200"
+                   th:classappend="${#fields.hasErrors('mensajePie')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{mensajePie}"></div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text me-1 text-brasa"></i>Series de comprobantes</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label for="serieBoleta" class="form-label fw-semibold">Serie de boleta *</label>
+            <input type="text" id="serieBoleta" th:field="*{serieBoleta}" class="form-control text-uppercase"
+                   maxlength="4" placeholder="B001"
+                   th:classappend="${#fields.hasErrors('serieBoleta')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{serieBoleta}"></div>
+            <div class="form-text small">4 letras o dígitos, por ejemplo B001.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="serieFactura" class="form-label fw-semibold">Serie de factura *</label>
+            <input type="text" id="serieFactura" th:field="*{serieFactura}" class="form-control text-uppercase"
+                   maxlength="4" placeholder="F001"
+                   th:classappend="${#fields.hasErrors('serieFactura')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{serieFactura}"></div>
+            <div class="form-text small">4 letras o dígitos, por ejemplo F001.</div>
+          </div>
+          <div class="col-md-4">
+            <div class="alert alert-light border small mb-0 mt-md-4">
+              <i class="bi bi-info-circle me-1"></i>
+              La numeración es correlativa por tipo y serie. La integración con SUNAT está pendiente.
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-brasa"><i class="bi bi-save me-1"></i>Guardar configuración</button>
+          <a th:href="@{/}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

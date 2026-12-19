@@ -9,6 +9,7 @@ import pe.elfogon.web.repository.ClienteRepository;
 import pe.elfogon.web.repository.ReservaRepository;
 import pe.elfogon.web.repository.ZonaRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +31,18 @@ public class ReservaService {
                               : repo.findByEstadoOrderByFechaAscHoraAsc(estado);
     }
 
+    /** Reservas de hoy en adelante que no están canceladas (panel y dashboard). */
+    public List<Reserva> proximas() {
+        return repo.findByFechaGreaterThanEqualAndEstadoNotOrderByFechaAscHoraAsc(
+                LocalDate.now(), EstadoReserva.CANCELADA);
+    }
+
+    public long contarProximas() {
+        return repo.countByFechaGreaterThanEqualAndEstadoNot(LocalDate.now(), EstadoReserva.CANCELADA);
+    }
+
+    public long contarPorEstado(EstadoReserva estado) { return repo.countByEstado(estado); }
+
     public Optional<Reserva> buscar(Integer id) { return repo.findById(id); }
 
     /** Regla de negocio: el grupo no puede superar la capacidad de la zona. */
@@ -46,9 +59,12 @@ public class ReservaService {
 
     @Transactional
     public void guardar(Reserva r) {
-        r.setCliente(clientes.findById(r.getCliente().getId()).orElseThrow());
-        r.setZona(zonas.findById(r.getZona().getId()).orElseThrow());
+        r.setCliente(clientes.findById(r.getCliente().getId())
+                .orElseThrow(() -> new IllegalArgumentException("El cliente seleccionado no existe")));
+        r.setZona(zonas.findById(r.getZona().getId())
+                .orElseThrow(() -> new IllegalArgumentException("La zona seleccionada no existe")));
         if (r.getNota() != null && r.getNota().isBlank()) r.setNota(null);
+        if (r.getEstado() == null) r.setEstado(EstadoReserva.PENDIENTE);
         repo.save(r);
     }
 

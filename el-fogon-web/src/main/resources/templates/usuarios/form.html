@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h2 class="mb-3" th:text="${titulo}">Nuevo usuario</h2>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body">
+          <form th:action="@{/usuarios/guardar}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nombre" class="form-label fw-semibold">Nombre completo *</label>
+                <input type="text" id="nombre" th:field="*{nombre}" class="form-control" maxlength="100"
+                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="correo" class="form-label fw-semibold">Correo electrónico (usuario) *</label>
+                <input type="email" id="correo" th:field="*{correo}" class="form-control" maxlength="100"
+                       autocomplete="off"
+                       th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{correo}"></div>
+                <div class="form-text small">Con este correo el usuario iniciará sesión.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="rol" class="form-label fw-semibold">Rol *</label>
+                <select id="rol" th:field="*{rol}" class="form-select"
+                        th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid'">
+                  <option th:each="r : ${roles}" th:value="${r}" th:text="${r.etiqueta}">Mozo</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{rol}"></div>
+                <div class="form-text small">
+                  Administrador: acceso total · Caja: cobros, caja y reportes · Mozo: salón, mesas, pedidos y reservas · Cocina: tablero de comandas y disponibilidad de platos.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="contrasena" class="form-label fw-semibold">
+                  <span th:text="${form.id == null ? 'Contraseña *' : 'Nueva contraseña (opcional)'}">Contraseña *</span>
+                </label>
+                <input type="password" id="contrasena" th:field="*{contrasena}" class="form-control"
+                       maxlength="60" autocomplete="new-password"
+                       th:required="${form.id == null}"
+                       th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{contrasena}"></div>
+                <div class="form-text small">
+                  <span th:if="${form.id == null}">Mínimo 6 caracteres.</span>
+                  <span th:if="${form.id != null}">Déjala vacía para conservar la contraseña actual.</span>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-check form-switch mt-2">
+                  <input type="checkbox" id="activo" th:field="*{activo}" class="form-check-input" role="switch">
+                  <label for="activo" class="form-check-label">Usuario activo (puede iniciar sesión)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+              <button type="submit" class="btn btn-brasa"><i class="bi bi-save me-1"></i>Guardar</button>
+              <a th:href="@{/usuarios}" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

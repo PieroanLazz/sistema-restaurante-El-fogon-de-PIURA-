@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservar mesa')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <div class="display-6 text-brasa mb-2"><i class="bi bi-calendar-plus"></i></div>
+            <h2 class="fw-bold mb-1">Reserva tu mesa</h2>
+            <p class="text-muted mb-0">
+              Solicita una reserva en <strong th:text="${config.nombreComercial != null ? config.nombreComercial : 'El Fogón de Piura'}">El Fogón de Piura</strong>.
+              Te contactaremos para confirmar la disponibilidad.
+            </p>
+          </div>
+
+          <form th:action="@{/reservar}" th:object="${form}" method="post" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nombre" class="form-label fw-semibold">Nombre completo *</label>
+                <input type="text" id="nombre" th:field="*{nombre}" class="form-control" maxlength="100"
+                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="correo" class="form-label fw-semibold">Correo electrónico *</label>
+                <input type="email" id="correo" th:field="*{correo}" class="form-control" maxlength="100"
+                       th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{correo}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="telefono" class="form-label fw-semibold">Teléfono / celular *</label>
+                <input type="tel" id="telefono" th:field="*{telefono}" class="form-control" maxlength="9"
+                       placeholder="9 dígitos"
+                       th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{telefono}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="zonaId" class="form-label fw-semibold">Zona preferida *</label>
+                <select id="zonaId" th:field="*{zonaId}" class="form-select"
+                        th:classappend="${#fields.hasErrors('zonaId')} ? 'is-invalid'">
+                  <option value="">-- Selecciona una zona --</option>
+                  <option th:each="z : ${zonas}" th:value="${z.id}"
+                          th:text="${z.nombre + ' (hasta ' + z.capacidad + ' personas)'}">Terraza</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{zonaId}"></div>
+                <div th:if="${#lists.isEmpty(zonas)}" class="form-text text-danger">
+                  Aún no hay zonas disponibles para reservar. Contáctanos por teléfono.
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label for="fecha" class="form-label fw-semibold">Fecha *</label>
+                <input type="date" id="fecha" th:field="*{fecha}" class="form-control"
+                       th:attr="min=${hoy}"
+                       th:classappend="${#fields.hasErrors('fecha')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{fecha}"></div>
+              </div>
+              <div class="col-md-4">
+                <label for="hora" class="form-label fw-semibold">Hora *</label>
+                <input type="time" id="hora" th:field="*{hora}" class="form-control"
+                       th:classappend="${#fields.hasErrors('hora')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{hora}"></div>
+              </div>
+              <div class="col-md-4">
+                <label for="numPersonas" class="form-label fw-semibold">N.º de personas *</label>
+                <input type="number" id="numPersonas" th:field="*{numPersonas}" class="form-control"
+                       min="1" max="100"
+                       th:classappend="${#fields.hasErrors('numPersonas')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{numPersonas}"></div>
+              </div>
+              <div class="col-12">
+                <label for="nota" class="form-label fw-semibold">Nota (opcional)</label>
+                <input type="text" id="nota" th:field="*{nota}" class="form-control" maxlength="200"
+                       placeholder="Cumpleaños, alergias, silla para bebé…"
+                       th:classappend="${#fields.hasErrors('nota')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{nota}"></div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+              <a th:href="@{/carta}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver a la carta</a>
+              <button type="submit" class="btn btn-brasa btn-lg"><i class="bi bi-calendar-check me-1"></i>Solicitar reserva</button>
+            </div>
+          </form>
+
+          <div class="alert alert-light border small mt-4 mb-0">
+            <i class="bi bi-info-circle me-1"></i>
+            La reserva queda como <strong>pendiente</strong> hasta que el restaurante la confirme.
+            <span th:if="${config.telefono != null}">Teléfono: <span th:text="${config.telefono}">999999999</span>.</span>
+            <span th:if="${config.direccion != null}">Dirección: <span th:text="${config.direccion}">Av. Principal 123</span>.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

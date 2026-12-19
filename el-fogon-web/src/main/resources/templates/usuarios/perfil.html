@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi perfil')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h2 class="mb-3"><i class="bi bi-person-gear me-1"></i>Mi perfil</h2>
+
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-person-circle me-1"></i>Datos de mi cuenta</h5>
+          <table class="table table-borderless table-sm mb-0" th:if="${usuarioActual != null}">
+            <tr>
+              <td class="text-muted" style="width:40%">Nombre:</td>
+              <td class="fw-semibold" th:text="${usuarioActual.nombre}">Usuario</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Correo:</td>
+              <td th:text="${usuarioActual.correo}">correo@elfogon.pe</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Rol:</td>
+              <td>
+                <span class="badge text-bg-secondary">
+                  <i class="bi me-1" th:classappend="'bi-' + ${usuarioActual.rol.icono}"></i>
+                  <span th:text="${usuarioActual.rol.etiqueta}">Rol</span>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted">Estado:</td>
+              <td><span class="badge text-bg-success">Activo</span></td>
+            </tr>
+            <tr>
+              <td class="text-muted">Cuenta creada:</td>
+              <td th:text="${#temporals.format(usuarioActual.creadoEn, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-key me-1"></i>Cambiar contraseña</h5>
+          <p class="text-muted small">Usa una contraseña de al menos 6 caracteres que no compartas con nadie.</p>
+
+          <form th:action="@{/perfil/password}" method="post" id="formPassword" class="row g-3">
+            <div class="col-12">
+              <label for="actual" class="form-label fw-semibold">Contraseña actual *</label>
+              <input type="password" name="actual" id="actual" class="form-control"
+                     autocomplete="current-password" required>
+            </div>
+            <div class="col-md-6">
+              <label for="nueva" class="form-label fw-semibold">Nueva contraseña *</label>
+              <input type="password" name="nueva" id="nueva" class="form-control"
+                     minlength="6" maxlength="60" autocomplete="new-password" required>
+            </div>
+            <div class="col-md-6">
+              <label for="confirmacion" class="form-label fw-semibold">Confirmar nueva contraseña *</label>
+              <input type="password" name="confirmacion" id="confirmacion" class="form-control"
+                     minlength="6" maxlength="60" autocomplete="new-password" required>
+              <div class="invalid-feedback">Las contraseñas no coinciden.</div>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-brasa"><i class="bi bi-shield-lock me-1"></i>Actualizar contraseña</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a th:href="@{/}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('formPassword');
+  const nueva = document.getElementById('nueva');
+  const conf = document.getElementById('confirmacion');
+
+  function validar() {
+    if (conf.value !== '' && nueva.value !== conf.value) {
+      conf.setCustomValidity('Las contraseñas no coinciden.');
+    } else {
+      conf.setCustomValidity('');
+    }
+  }
+  nueva.addEventListener('input', validar);
+  conf.addEventListener('input', validar);
+  form.addEventListener('submit', validar);
+});
+</script>
+</body>
+</html>

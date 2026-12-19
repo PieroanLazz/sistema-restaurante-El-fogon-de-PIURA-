@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h2 class="mb-3" th:text="${titulo}">Nueva mesa</h2>
+
+  <div class="card">
+    <div class="card-body">
+      <form th:action="@{/mesas/guardar}" th:object="${mesa}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="zona" class="form-label">Zona *</label>
+            <select id="zona" th:field="*{zona.id}" class="form-select"
+                    th:classappend="${#fields.hasErrors('zona.id')} ? 'is-invalid'">
+              <option value="">-- Selecciona una zona --</option>
+              <option th:each="z : ${zonas}" th:value="${z.id}"
+                      th:text="${z.nombre + ' (capacidad ' + z.capacidad + ')'}">Terraza</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{zona.id}"></div>
+          </div>
+
+          <div class="col-md-3">
+            <label for="numero" class="form-label">Número de mesa *</label>
+            <input type="number" id="numero" th:field="*{numero}" class="form-control" min="1" max="99"
+                   th:classappend="${#fields.hasErrors('numero')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{numero}"></div>
+          </div>
+
+          <div class="col-md-3">
+            <label for="capacidad" class="form-label">Capacidad (personas) *</label>
+            <input type="number" id="capacidad" th:field="*{capacidad}" class="form-control" min="1" max="50"
+                   th:classappend="${#fields.hasErrors('capacidad')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{capacidad}"></div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-check">
+              <input type="checkbox" id="activo" th:field="*{activo}" class="form-check-input">
+              <label for="activo" class="form-check-label">Mesa activa (disponible para tomar pedidos)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-brasa"><i class="bi bi-save me-1"></i>Guardar</button>
+          <a th:href="@{/zonas}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

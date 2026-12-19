@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h2 class="mb-3" th:text="${titulo}">Nuevo cupón</h2>
+
+  <div class="card">
+    <div class="card-body">
+      <form th:action="@{/cupones/guardar}" th:object="${cupon}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="codigo" class="form-label fw-semibold">Código *</label>
+            <input type="text" id="codigo" th:field="*{codigo}" class="form-control" maxlength="20"
+                   placeholder="Ej: FOGON10" autocomplete="off"
+                   th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{codigo}"></div>
+            <div class="form-text small">Letras, números, guion o guion bajo. Se guarda en mayúsculas.</div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="tipo" class="form-label fw-semibold">Tipo de descuento *</label>
+            <select id="tipo" th:field="*{tipo}" class="form-select"
+                    th:classappend="${#fields.hasErrors('tipo')} ? 'is-invalid'">
+              <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Monto fijo</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{tipo}"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="descuento" class="form-label fw-semibold">Descuento *</label>
+            <div class="input-group" th:classappend="${#fields.hasErrors('descuento')} ? 'has-validation'">
+              <input type="number" id="descuento" th:field="*{descuento}" class="form-control"
+                     step="0.01" min="0.01" max="999.99"
+                     th:classappend="${#fields.hasErrors('descuento')} ? 'is-invalid'">
+              <span class="input-group-text" id="sufijoDescuento">S/</span>
+              <div class="invalid-feedback" th:errors="*{descuento}"></div>
+            </div>
+            <div class="form-text small">
+              Monto fijo en soles o porcentaje (máximo 100 % si es porcentaje).
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="montoMinimo" class="form-label fw-semibold">Consumo mínimo *</label>
+            <div class="input-group" th:classappend="${#fields.hasErrors('montoMinimo')} ? 'has-validation'">
+              <span class="input-group-text">S/</span>
+              <input type="number" id="montoMinimo" th:field="*{montoMinimo}" class="form-control"
+                     step="0.01" min="0"
+                     th:classappend="${#fields.hasErrors('montoMinimo')} ? 'is-invalid'">
+              <div class="invalid-feedback" th:errors="*{montoMinimo}"></div>
+            </div>
+            <div class="form-text small">Subtotal mínimo del pedido para aplicar el cupón.</div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="descuentoMaximo" class="form-label fw-semibold">Tope máximo de descuento</label>
+            <div class="input-group" th:classappend="${#fields.hasErrors('descuentoMaximo')} ? 'has-validation'">
+              <span class="input-group-text">S/</span>
+              <input type="number" id="descuentoMaximo" th:field="*{descuentoMaximo}" class="form-control"
+                     step="0.01" min="0.01"
+                     th:classappend="${#fields.hasErrors('descuentoMaximo')} ? 'is-invalid'">
+              <div class="invalid-feedback" th:errors="*{descuentoMaximo}"></div>
+            </div>
+            <div class="form-text small">Opcional. Solo aplica para cupones por porcentaje.</div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="usosMaximos" class="form-label fw-semibold">Límite de usos</label>
+            <input type="number" id="usosMaximos" th:field="*{usosMaximos}" class="form-control" min="1"
+                   placeholder="Sin límite"
+                   th:classappend="${#fields.hasErrors('usosMaximos')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{usosMaximos}"></div>
+            <div class="form-text small">Déjalo vacío para usos ilimitados.</div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="fechaInicio" class="form-label fw-semibold">Vigente desde</label>
+            <input type="date" id="fechaInicio" th:field="*{fechaInicio}" class="form-control"
+                   th:classappend="${#fields.hasErrors('fechaInicio')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{fechaInicio}"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="fechaFin" class="form-label fw-semibold">Vigente hasta</label>
+            <input type="date" id="fechaFin" th:field="*{fechaFin}" class="form-control"
+                   th:classappend="${#fields.hasErrors('fechaFin')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{fechaFin}"></div>
+            <div class="form-text small">Opcional. Debe ser igual o posterior a la fecha de inicio.</div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Estado</label>
+            <div class="form-check form-switch mt-2">
+              <input type="checkbox" id="activo" th:field="*{activo}" class="form-check-input" role="switch">
+              <label for="activo" class="form-check-label">Cupón activo</label>
+            </div>
+          </div>
+
+          <div class="col-md-4" th:if="${cupon.id != null}">
+            <label class="form-label fw-semibold">Usos registrados</label>
+            <input type="text" class="form-control" th:value="${cupon.usos}" disabled>
+            <div class="form-text small">Los usos se incrementan automáticamente al cobrar pedidos con el cupón.</div>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-brasa"><i class="bi bi-save me-1"></i>Guardar</button>
+          <a th:href="@{/cupones}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const selTipo = document.getElementById('tipo');
+  const sufijo = document.getElementById('sufijoDescuento');
+  const inpDesc = document.getElementById('descuento');
+  const inpMax = document.getElementById('descuentoMaximo');
+
+  function actualizarSufijo() {
+    const esPorcentaje = selTipo.value === 'PORCENTAJE';
+    sufijo.textContent = esPorcentaje ? '%' : 'S/';
+    inpDesc.max = esPorcentaje ? '100' : '999.99';
+    inpMax.disabled = !esPorcentaje;
+    if (!esPorcentaje) inpMax.value = '';
+  }
+
+  selTipo.addEventListener('change', actualizarSufijo);
+  actualizarSufijo();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mapa de Mesas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="m-0"><i class="bi bi-grid-3x3-gap-fill text-warning me-2"></i>Mapa de mesas</h2>
+      <p class="text-muted small mb-0">Mesas por zona con su pedido activo. Desde aquí puedes ver el pedido, agregar platos o cobrar.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a th:if="${usuarioActual != null and usuarioActual.rol.name() == 'ADMIN'}" th:href="@{/zonas}"
+         class="btn btn-outline-dark"><i class="bi bi-gear me-1"></i>Administrar zonas y mesas</a>
+      <a th:href="@{/pedidos/nuevo}" class="btn btn-brasa"><i class="bi bi-cart-plus me-1"></i>Nuevo pedido</a>
+    </div>
+  </div>
+
+  <div th:if="${zonaSeleccionada == null}" class="alert alert-info">
+    <i class="bi bi-info-circle me-1"></i> No hay zonas configuradas todavía.
+    <a th:if="${usuarioActual != null and usuarioActual.rol.name() == 'ADMIN'}" th:href="@{/zonas}" class="alert-link">Configura tus zonas y mesas aquí</a>.
+  </div>
+
+  <div th:if="${zonaSeleccionada != null}">
+    <!-- Selector de zonas -->
+    <div class="d-flex gap-2 flex-wrap mb-4 pb-2 border-bottom">
+      <a th:each="z : ${zonas}" th:href="@{/mesas(idZona=${z.id})}"
+         class="btn btn-sm px-3 py-2 rounded-pill fw-semibold shadow-sm d-flex align-items-center gap-2"
+         th:classappend="${zonaSeleccionada.id == z.id} ? 'btn-brasa' : 'btn-light border'">
+        <i class="bi bi-geo-alt-fill" th:if="${zonaSeleccionada.id == z.id}"></i>
+        <span th:text="${z.nombre}">Zona</span>
+        <span class="badge bg-secondary-subtle text-dark border ms-1" th:text="${z.capacidad} + ' pers.'">30 pers.</span>
+      </a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center small mb-3">
+      <span class="badge bg-success-subtle text-success border border-success"><i class="bi bi-circle-fill me-1 small"></i>Libre</span>
+      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning"><i class="bi bi-circle-fill me-1 small"></i>Ocupada con pedido activo</span>
+      <span class="text-muted ms-1" th:text="'Zona ' + ${zonaSeleccionada.nombre} + ' · ' + ${#lists.size(mesas)} + ' mesa(s) activa(s)'">Zona</span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(mesas)}" class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      Esta zona no tiene mesas activas.
+      <a th:if="${usuarioActual != null and usuarioActual.rol.name() == 'ADMIN'}"
+         th:href="@{/mesas/nuevo(idZona=${zonaSeleccionada.id})}" class="alert-link">Agregar una mesa</a>.
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-3" th:if="${!#lists.isEmpty(mesas)}">
+      <div class="col" th:each="m : ${mesas}" th:with="pedido=${mesaPedidos[m.id]}">
+        <div class="card h-100 mesa-card" th:classappend="${pedido != null} ? 'ocupada' : 'libre'">
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0"><i class="bi bi-tablet-landscape me-1"></i>Mesa <span th:text="${m.numero}">1</span></h6>
+                  <small class="text-muted"><i class="bi bi-people me-1"></i><span th:text="${m.capacidad}">4</span> personas</small>
+                </div>
+                <span th:if="${pedido != null}" class="badge text-bg-warning"><i class="bi bi-clock-history me-1"></i>Ocupada</span>
+                <span th:if="${pedido == null}" class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Libre</span>
+              </div>
+
+              <!-- Pedido activo de la mesa -->
+              <div th:if="${pedido != null}" class="my-2 p-2 bg-white rounded border">
+                <div class="small fw-semibold text-truncate">
+                  <i class="bi bi-person-fill text-secondary me-1"></i>
+                  <span th:text="${pedido.cliente != null ? pedido.cliente.nombre : 'Cliente en mesa'}">Cliente</span>
+                </div>
+                <div class="small text-muted d-flex justify-content-between align-items-center gap-1">
+                  <span>Pedido #<span th:text="${pedido.id}">0</span></span>
+                  <span class="badge" th:classappend="'text-bg-' + ${pedido.estado.color}" th:text="${pedido.estado.etiqueta}">Recibido</span>
+                </div>
+                <div class="small text-muted" th:if="${pedido.cantidadPlatos > 0}">
+                  <span th:text="${pedido.cantidadPlatos}">0</span> plato(s)
+                  <span th:if="${!pedido.pagado}" class="text-danger"> · Pago pendiente</span>
+                  <span th:if="${pedido.pagado}" class="text-success"> · Pagado</span>
+                </div>
+                <div class="fw-bold text-danger mt-1">Total: S/ <span th:text="${#numbers.formatDecimal(pedido.total, 1, 2)}">0.00</span></div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-top">
+              <!-- Acciones si tiene pedido activo -->
+              <div th:if="${pedido != null}" class="d-flex flex-column gap-1">
+                <div class="btn-group w-100" role="group">
+                  <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-sm btn-outline-dark" title="Ver pedido">
+                    <i class="bi bi-eye me-1"></i>Ver
+                  </a>
+                  <a th:href="@{/pedidos/{id}/agregar(id=${pedido.id})}" class="btn btn-sm btn-outline-dark" title="Agregar más platos">
+                    <i class="bi bi-plus-circle me-1"></i>Agregar
+                  </a>
+                </div>
+                <a th:if="${!pedido.pagado}" th:href="@{/pedidos/{id}(id=${pedido.id})}"
+                   class="btn btn-sm btn-success w-100">
+                  <i class="bi bi-cash-coin me-1"></i>Cobrar
+                </a>
+              </div>
+
+              <!-- Acciones si está libre -->
+              <div th:if="${pedido == null}" class="d-grid">
+                <a th:href="@{/pedidos/nuevo(modalidad='MESA', mesaId=${m.id})}" class="btn btn-sm btn-brasa">
+                  <i class="bi bi-plus-circle me-1"></i>Nuevo pedido
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a th:href="@{/}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

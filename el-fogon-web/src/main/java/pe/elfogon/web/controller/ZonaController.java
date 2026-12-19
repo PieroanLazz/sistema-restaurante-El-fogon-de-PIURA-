@@ -7,71 +7,45 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import pe.elfogon.web.model.EstadoPedido;
-import pe.elfogon.web.model.Modalidad;
-import pe.elfogon.web.model.Pedido;
+import pe.elfogon.web.model.Mesa;
 import pe.elfogon.web.model.Zona;
-import pe.elfogon.web.service.PedidoService;
+import pe.elfogon.web.service.MesaService;
 import pe.elfogon.web.service.ZonaService;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/zonas")
 public class ZonaController {
 
     private final ZonaService zonas;
-    private final PedidoService pedidos;
+    private final MesaService mesas;
 
-    public ZonaController(ZonaService zonas, PedidoService pedidos) {
+    public ZonaController(ZonaService zonas, MesaService mesas) {
         this.zonas = zonas;
-        this.pedidos = pedidos;
+        this.mesas = mesas;
     }
 
     @GetMapping
     public String listar(@RequestParam(required = false) Integer idSel, Model model) {
-        var listaZonas = zonas.listar();
+        List<Zona> listaZonas = zonas.listar();
         model.addAttribute("zonas", listaZonas);
         model.addAttribute("activo", "zonas");
 
         Zona zonaSeleccionada = null;
         if (idSel != null) {
             zonaSeleccionada = zonas.buscar(idSel).orElse(null);
-        } else if (!listaZonas.isEmpty()) {
+        }
+        if (zonaSeleccionada == null && !listaZonas.isEmpty()) {
             zonaSeleccionada = listaZonas.get(0);
         }
-
+        model.addAttribute("zonaSeleccionada", zonaSeleccionada);
         if (zonaSeleccionada != null) {
-            model.addAttribute("zonaSeleccionada", zonaSeleccionada);
-
-            // Capacidad de la zona -> Calculamos cantidad de mesas (ej. 4 personas por mesa, mín 3 mesas, máx 12)
-            int cantMesas = Math.max(4, Math.min(12, (zonaSeleccionada.getCapacidad() + 3) / 4));
-            model.addAttribute("cantMesas", cantMesas);
-
-            // Mapeamos pedidos en mesa activos a cada mesa
-            List<Pedido> pedidosMesa = pedidos.listarPorModalidad(Modalidad.MESA).stream()
-                    .filter(p -> p.getEstado() != EstadoPedido.ENTREGADO)
-                    .toList();
-
-            Map<Integer, Pedido> mesaPedidos = new HashMap<>();
-            for (Pedido p : pedidosMesa) {
-                // Si la dirección o nota contiene el número de mesa (ej. "Mesa 2" o mesa = (id % cantMesas) + 1)
-                int numMesa = 1;
-                if (p.getDireccion() != null && p.getDireccion().matches("(?i).*mesa\\s*(\\d+).*")) {
-                    try {
-                        String numStr = p.getDireccion().replaceAll("(?i).*mesa\\s*(\\d+).*", "$1");
-                        numMesa = Integer.parseInt(numStr);
-                    } catch (Exception ignored) {}
-                } else {
-                    numMesa = (p.getId() % cantMesas) + 1;
-                }
-                mesaPedidos.putIfAbsent(numMesa, p);
-            }
-            model.addAttribute("mesaPedidos", mesaPedidos);
+            List<Mesa> mesasDeZona = mesas.listarPorZona(zonaSeleccionada.getId());
+            model.addAttribute("mesasDeZona", mesasDeZona);
+        } else {
+            model.addAttribute("mesasDeZona", List.of());
         }
-
         return "zonas/lista";
     }
 
@@ -109,6 +83,12 @@ public class ZonaController {
 
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Integer id, RedirectAttributes flash) {
+        long mesasAsociadas = mesas.listarPorZona(id).size();
+        if (mesasAsociadas > 0) {
+            flash.addFlashAttribute("error", "No se puede eliminar la zona porque tiene " + mesasAsociadas
+                    + " mesa(s) asociada(s). Elimina o reasigna las mesas primero.");
+            return "redirect:/zonas";
+        }
         try {
             zonas.eliminar(id);
             flash.addFlashAttribute("ok", "Zona eliminada.");

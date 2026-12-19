@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Agregar platos · Pedido #' + ${pedido.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="m-0"><i class="bi bi-plus-circle me-1"></i>Agregar platos al pedido #<span th:text="${pedido.id}">1</span></h2>
+      <p class="text-muted small mb-0">
+        Cliente: <span th:text="${pedido.cliente != null ? pedido.cliente.nombre : 'Cliente en mesa'}">Cliente</span> ·
+        Total actual: <strong class="text-danger" th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total, 1, 2)}">S/ 0.00</strong>
+        <span th:if="${pedido.cupon != null}"> · Cupón <span class="badge text-bg-info" th:text="${pedido.cupon.codigo}">CUPON</span></span>
+      </p>
+    </div>
+    <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Volver al pedido
+    </a>
+  </div>
+
+  <div th:if="${#lists.isEmpty(platosDisp)}" class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-1"></i> No hay platos disponibles para agregar en este momento.
+  </div>
+
+  <form th:if="${!#lists.isEmpty(platosDisp)}" th:action="@{/pedidos/{id}/agregar(id=${pedido.id})}" method="post" id="formAgregar">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Plato</th>
+              <th>Categoría</th>
+              <th class="text-end">Precio</th>
+              <th style="width:130px" class="text-center">Cantidad</th>
+              <th class="text-end">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="pl : ${platosDisp}">
+              <td class="fw-semibold" th:text="${pl.nombre}">Cebiche</td>
+              <td><span class="badge text-bg-secondary" th:text="${pl.categoria.nombre}">Marinos</span></td>
+              <td class="text-end" th:text="'S/ ' + ${#numbers.formatDecimal(pl.precio, 1, 2)}">S/ 28.00</td>
+              <td class="text-center">
+                <input type="hidden" name="idPlatos" th:value="${pl.id}">
+                <input type="number" name="cantidades" class="form-control form-control-sm text-center input-cant"
+                       value="0" min="0" max="99" th:data-precio="${pl.precio}">
+              </td>
+              <td class="text-end subtotal-linea">S/ 0.00</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-light">
+              <td colspan="4" class="text-end fw-bold">Total de lo agregado:</td>
+              <td class="text-end fw-bold fs-5 text-danger" id="totalAgregado">S/ 0.00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4">
+      <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-brasa btn-lg"><i class="bi bi-check-circle me-1"></i>Agregar al pedido</button>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const inputs = document.querySelectorAll('.input-cant');
+
+  function calcular() {
+    let total = 0;
+    inputs.forEach(input => {
+      const cant = parseInt(input.value) || 0;
+      const precio = parseFloat(input.dataset.precio) || 0;
+      const sub = cant * precio;
+      input.closest('tr').querySelector('.subtotal-linea').textContent = 'S/ ' + sub.toFixed(2);
+      total += sub;
+    });
+    document.getElementById('totalAgregado').textContent = 'S/ ' + total.toFixed(2);
+  }
+
+  inputs.forEach(input => input.addEventListener('input', calcular));
+
+  document.getElementById('formAgregar').addEventListener('submit', function(e) {
+    let alguno = false;
+    inputs.forEach(input => {
+      if (parseInt(input.value) > 0) alguno = true;
+    });
+    if (!alguno) {
+      e.preventDefault();
+      alert('Indica al menos un plato con cantidad mayor a 0.');
+    }
+  });
+});
+</script>
+</body>
+</html>

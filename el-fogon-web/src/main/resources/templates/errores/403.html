@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+
+<main class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card text-center">
+        <div class="card-body p-4 p-md-5">
+          <div class="display-4 text-danger mb-2"><i class="bi bi-shield-lock-fill"></i></div>
+          <h2 class="fw-bold">Acceso denegado</h2>
+          <p class="text-muted mb-4">
+            No tienes permisos para acceder a esta sección con tu rol actual.
+            Si crees que es un error, consulta con el administrador del sistema.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a th:if="${usuarioActual != null}" th:href="@{/}" class="btn btn-brasa">
+              <i class="bi bi-house me-1"></i>Volver al inicio
+            </a>
+            <a th:if="${usuarioActual == null}" th:href="@{/login}" class="btn btn-brasa">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar sesión
+            </a>
+            <a th:href="@{/carta}" class="btn btn-outline-secondary">
+              <i class="bi bi-journal-text me-1"></i>Ir a la carta
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

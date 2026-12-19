@@ -2,6 +2,7 @@ package pe.elfogon.web.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -58,6 +59,7 @@ public class ClienteController {
     }
 
     @PostMapping("/{id}/eliminar")
+    @PreAuthorize("hasAnyRole('ADMIN','CAJA')")
     public String eliminar(@PathVariable Integer id, RedirectAttributes flash) {
         try {
             clientes.eliminar(id);

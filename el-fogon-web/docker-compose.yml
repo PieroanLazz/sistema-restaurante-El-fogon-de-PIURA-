@@ -1,0 +1,47 @@
+# El Fogón de Piura - Aplicación + MySQL 8.4
+# Uso: docker compose up --build
+# Luego abre http://localhost:8080
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: el_fogon_piura
+      MYSQL_USER: elfogon
+      MYSQL_PASSWORD: ${DB_PASSWORD:-elfogon123}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - fogon_mysql_data:/var/lib/mysql
+    ports:
+      # Puerto opcional en el host para conectarse con un cliente SQL (Workbench, DBeaver, etc.)
+      - "${MYSQL_HOST_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: el_fogon_piura
+      DB_USER: elfogon
+      DB_PASSWORD: ${DB_PASSWORD:-elfogon123}
+      PORT: 8080
+      # Cambia a false en producción (ver README, sección "Puesta en producción")
+      DEMO_DATA: ${DEMO_DATA:-true}
+      SEED_STAFF: ${SEED_STAFF:-true}
+      THYMELEAF_CACHE: ${THYMELEAF_CACHE:-true}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  fogon_mysql_data:

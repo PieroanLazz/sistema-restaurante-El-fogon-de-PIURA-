@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reporte de ventas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container"
+      th:with="simbolo=${config.simboloMoneda != null ? config.simboloMoneda : 'S/'}">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="m-0"><i class="bi bi-graph-up me-1"></i>Reporte de ventas</h2>
+      <p class="text-muted small mb-0">
+        Del <strong th:text="${#temporals.format(r.desde, 'dd/MM/yyyy')}">01/12/2026</strong>
+        al <strong th:text="${#temporals.format(r.hasta, 'dd/MM/yyyy')}">18/12/2026</strong>
+      </p>
+    </div>
+    <a th:href="@{/reportes/ventas.csv(desde=${#temporals.format(r.desde, 'yyyy-MM-dd')}, hasta=${#temporals.format(r.hasta, 'yyyy-MM-dd')})}"
+       class="btn btn-outline-success">
+      <i class="bi bi-filetype-csv me-1"></i>Exportar CSV
+    </a>
+  </div>
+
+  <!-- Filtro de fechas -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form th:action="@{/reportes/ventas}" method="get" class="row g-2 align-items-end">
+        <div class="col-sm-4 col-md-3">
+          <label for="desde" class="form-label small fw-semibold">Desde</label>
+          <input type="date" name="desde" id="desde" class="form-control"
+                 th:value="${#temporals.format(r.desde, 'yyyy-MM-dd')}">
+        </div>
+        <div class="col-sm-4 col-md-3">
+          <label for="hasta" class="form-label small fw-semibold">Hasta</label>
+          <input type="date" name="hasta" id="hasta" class="form-control"
+                 th:value="${#temporals.format(r.hasta, 'yyyy-MM-dd')}">
+        </div>
+        <div class="col-sm-4 col-md-auto d-flex gap-2">
+          <button type="submit" class="btn btn-brasa"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+          <a th:href="@{/reportes/ventas}" class="btn btn-outline-secondary">Mes actual</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Indicadores -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num num-sm" th:text="${simbolo + ' ' + #numbers.formatDecimal(r.totalVentas, 1, 2)}">S/ 0.00</div>
+        <div class="text-muted small mt-2">Ventas cobradas</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num num-sm" th:text="${r.cantidadVentas}">0</div>
+        <div class="text-muted small mt-2">Pedidos pagados</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num num-sm" th:text="${simbolo + ' ' + #numbers.formatDecimal(r.ticketPromedio, 1, 2)}">S/ 0.00</div>
+        <div class="text-muted small mt-2">Ticket promedio</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num num-sm" th:text="${simbolo + ' ' + #numbers.formatDecimal(r.totalPropinas, 1, 2)}">S/ 0.00</div>
+        <div class="text-muted small mt-2">Propinas</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num num-sm" th:text="${r.totalPedidos}">0</div>
+        <div class="text-muted small mt-2">Pedidos registrados</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="num num-sm" th:text="${r.pedidosCancelados}">0</div>
+        <div class="text-muted small mt-2">Pedidos cancelados</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <!-- Ventas por día -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-calendar3 me-1"></i>Ventas por día</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead>
+                <tr><th>Fecha</th><th class="text-center">Pedidos</th><th class="text-end">Total vendido</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="d : ${r.porDia}">
+                  <td th:text="${#temporals.format(d.fecha, 'dd/MM/yyyy')}">10/12/2026</td>
+                  <td class="text-center" th:text="${d.cantidad}">0</td>
+                  <td class="text-end fw-semibold" th:text="${simbolo + ' ' + #numbers.formatDecimal(d.total, 1, 2)}">S/ 0.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Por modalidad -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-shop-window me-1"></i>Ventas por modalidad</h5>
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+              <tr><th>Modalidad</th><th class="text-center">Pedidos</th><th class="text-end">Total vendido</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="m : ${r.porModalidad}">
+                <td th:text="${m.modalidad.etiqueta}">Delivery</td>
+                <td class="text-center" th:text="${m.cantidad}">0</td>
+                <td class="text-end fw-semibold" th:text="${simbolo + ' ' + #numbers.formatDecimal(m.total, 1, 2)}">S/ 0.00</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h5 class="card-title mt-4"><i class="bi bi-credit-card me-1"></i>Cobros por método de pago</h5>
+          <div th:if="${#lists.isEmpty(r.porMetodo)}" class="text-muted small">No hay pagos registrados en el rango.</div>
+          <table th:if="${!#lists.isEmpty(r.porMetodo)}" class="table table-sm table-hover align-middle mb-0">
+            <thead>
+              <tr><th>Método</th><th class="text-center">Pagos</th><th class="text-end">Monto</th><th class="text-end">Propinas</th><th class="text-end">Total cobrado</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="pm : ${r.porMetodo}">
+                <td><i class="bi me-1" th:classappend="'bi-' + ${pm.metodo.icono}"></i><span th:text="${pm.metodo.etiqueta}">Efectivo</span></td>
+                <td class="text-center" th:text="${pm.cantidad}">0</td>
+                <td class="text-end" th:text="${simbolo + ' ' + #numbers.formatDecimal(pm.total, 1, 2)}">S/ 0.00</td>
+                <td class="text-end" th:text="${simbolo + ' ' + #numbers.formatDecimal(pm.propinas, 1, 2)}">S/ 0.00</td>
+                <td class="text-end fw-semibold" th:text="${simbolo + ' ' + #numbers.formatDecimal(pm.total.add(pm.propinas), 1, 2)}">S/ 0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <!-- Platos más vendidos -->
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-trophy me-1"></i>Platos más vendidos</h5>
+          <div th:if="${#lists.isEmpty(r.topPlatos)}" class="text-muted small">Aún no hay platos vendidos en el rango.</div>
+          <table th:if="${!#lists.isEmpty(r.topPlatos)}" class="table table-sm table-hover align-middle mb-0">
+            <thead>
+              <tr><th>#</th><th>Plato</th><th class="text-center">Unidades</th><th class="text-end">Importe</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="pl, st : ${r.topPlatos}">
+                <td th:text="${st.count}">1</td>
+                <td class="fw-semibold" th:text="${pl.nombre}">Cebiche</td>
+                <td class="text-center" th:text="${pl.unidades}">0</td>
+                <td class="text-end" th:text="${simbolo + ' ' + #numbers.formatDecimal(pl.importe, 1, 2)}">S/ 0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pedidos del rango -->
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-receipt me-1"></i>Pedidos del rango</h5>
+          <div th:if="${#lists.isEmpty(r.pedidos)}" class="text-muted small">No hay pedidos registrados en el rango.</div>
+          <div class="table-responsive" th:if="${!#lists.isEmpty(r.pedidos)}">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>#</th><th>Fecha</th><th>Cliente / Mesa</th><th>Modalidad</th>
+                  <th>Estado</th><th>Pago</th><th class="text-end">Total</th><th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="p : ${r.pedidos}">
+                  <td th:text="${p.id}">1</td>
+                  <td class="small text-nowrap" th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">10/12 13:00</td>
+                  <td th:text="${p.cliente != null ? p.cliente.nombre : (p.mesa != null ? p.mesa.etiqueta : 'Cliente en mesa')}">Cliente</td>
+                  <td th:text="${p.modalidad.etiqueta}">Delivery</td>
+                  <td><span class="badge" th:classappend="'text-bg-' + ${p.estado.color}" th:text="${p.estado.etiqueta}">Recibido</span></td>
+                  <td>
+                    <span th:if="${p.pagado}" class="badge text-bg-success">Pagado</span>
+                    <span th:unless="${p.pagado}" class="badge text-bg-warning">Pendiente</span>
+                  </td>
+                  <td class="text-end fw-semibold" th:text="${simbolo + ' ' + #numbers.formatDecimal(p.total, 1, 2)}">S/ 0.00</td>
+                  <td class="text-end">
+                    <a th:href="@{/pedidos/{id}(id=${p.id})}" class="btn btn-sm btn-outline-secondary" title="Ver pedido">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <a th:href="@{/}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

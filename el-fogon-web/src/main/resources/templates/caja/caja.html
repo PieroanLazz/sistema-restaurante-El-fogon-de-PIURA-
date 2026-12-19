@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Caja')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container"
+      th:with="rol=${usuarioActual != null ? usuarioActual.rol.name() : ''},
+               puedeOperar=${rol == 'ADMIN' or rol == 'CAJA'},
+               simbolo=${config.simboloMoneda != null ? config.simboloMoneda : 'S/'}">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="m-0"><i class="bi bi-cash-stack me-1"></i>Caja</h2>
+      <p class="text-muted small mb-0">Apertura de turno, pagos recibidos, arqueo y cierre de caja.</p>
+    </div>
+    <a th:if="${puedeOperar}" th:href="@{/reportes/ventas}" class="btn btn-outline-dark">
+      <i class="bi bi-graph-up me-1"></i>Reporte de ventas
+    </a>
+  </div>
+
+  <!-- Caja cerrada -->
+  <div th:if="${sesionAbierta == null}">
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle me-1"></i> No hay ninguna sesión de caja abierta en este momento.
+    </div>
+    <div class="card" th:if="${puedeOperar}">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-unlock me-1"></i>Abrir caja</h5>
+        <form th:action="@{/caja/abrir}" method="post" class="row g-3 align-items-end">
+          <div class="col-sm-5 col-md-4">
+            <label for="montoInicial" class="form-label fw-semibold">Monto inicial en efectivo *</label>
+            <div class="input-group">
+              <span class="input-group-text" th:text="${simbolo}">S/</span>
+              <input type="number" name="montoInicial" id="montoInicial" class="form-control"
+                     step="0.01" min="0" value="0.00" required>
+            </div>
+            <div class="form-text small">Fondo de caja con el que inicias el turno.</div>
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-brasa"><i class="bi bi-unlock me-1"></i>Abrir caja</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div th:if="${!puedeOperar}" class="alert alert-light border text-muted">
+      <i class="bi bi-lock me-1"></i> Solo administración o caja pueden abrir el turno. Pide que abran la caja para registrar pagos.
+    </div>
+  </div>
+
+  <!-- Caja abierta -->
+  <div th:if="${sesionAbierta != null}">
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <h5 class="mb-1">
+              Sesión de caja #<span th:text="${sesionAbierta.id}">1</span>
+              <span class="badge text-bg-success ms-1">Abierta</span>
+            </h5>
+            <div class="small text-muted">
+              Abierta por <strong th:text="${sesionAbierta.usuario.nombre}">Cajero</strong>
+              el <span th:text="${#temporals.format(sesionAbierta.fechaApertura, 'dd/MM/yyyy HH:mm')}">10/10/2026 08:00</span>
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="small text-muted">Monto inicial</div>
+            <div class="fs-5 fw-bold" th:text="${simbolo + ' ' + #numbers.formatDecimal(sesionAbierta.montoInicial, 1, 2)}">S/ 100.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen del turno -->
+    <div class="row g-3 mb-3" th:if="${resumen != null}">
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100"><div class="card-body">
+          <div class="num num-sm" th:text="${simbolo + ' ' + #numbers.formatDecimal(resumen.ventas(), 1, 2)}">S/ 0.00</div>
+          <div class="text-muted small mt-2">Ventas cobradas (<span th:text="${resumen.cantidadPagos()}">0</span> pagos)</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100"><div class="card-body">
+          <div class="num num-sm" th:text="${simbolo + ' ' + #numbers.formatDecimal(resumen.propinas(), 1, 2)}">S/ 0.00</div>
+          <div class="text-muted small mt-2">Propinas</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100"><div class="card-body">
+          <div class="num num-sm" th:text="${simbolo + ' ' + #numbers.formatDecimal(resumen.efectivo(), 1, 2)}">S/ 0.00</div>
+          <div class="text-muted small mt-2">Efectivo recibido (incluye propinas)</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100"><div class="card-body">
+          <div class="num num-sm" th:text="${simbolo + ' ' + #numbers.formatDecimal(resumen.otrosMedios(), 1, 2)}">S/ 0.00</div>
+          <div class="text-muted small mt-2">Otros medios de pago</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <!-- Cierre de caja -->
+      <div class="col-lg-5" th:if="${puedeOperar}">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-lock me-1"></i>Cerrar caja y arquear</h5>
+            <p class="small text-muted mb-3" th:if="${resumen != null}">
+              Efectivo esperado en caja (monto inicial + efectivo + propinas en efectivo):
+              <strong class="text-dark" th:text="${simbolo + ' ' + #numbers.formatDecimal(resumen.esperadoEnCaja(), 1, 2)}">S/ 100.00</strong>
+            </p>
+            <form th:action="@{/caja/cerrar}" method="post" class="row g-3">
+              <input type="hidden" name="idSesion" th:value="${sesionAbierta.id}">
+              <div class="col-12">
+                <label for="montoContado" class="form-label fw-semibold">Efectivo contado al cierre *</label>
+                <div class="input-group">
+                  <span class="input-group-text" th:text="${simbolo}">S/</span>
+                  <input type="number" name="montoContado" id="montoContado" class="form-control"
+                         step="0.01" min="0" required placeholder="0.00">
+                </div>
+                <div class="form-text small">Cuenta todo el efectivo físico en caja antes de cerrar.</div>
+              </div>
+              <div class="col-12">
+                <label for="observacion" class="form-label fw-semibold">Observación (opcional)</label>
+                <input type="text" name="observacion" id="observacion" class="form-control" maxlength="200"
+                       placeholder="Faltante, sobrante, incidentes del turno…">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-danger w-100"
+                        onclick="return confirm('¿Seguro que deseas cerrar la caja? No podrás registrar más pagos hasta abrir una nueva sesión.');">
+                  <i class="bi bi-lock me-1"></i>Cerrar caja
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagos del turno -->
+      <div class="col-lg-7" th:classappend="${puedeOperar} ? '' : 'col-12'">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-receipt me-1"></i>Pagos de la sesión</h5>
+            <div th:if="${#lists.isEmpty(pagos)}" class="text-muted text-center py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-1"></i>Aún no se han registrado pagos en este turno.
+            </div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(pagos)}">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Pedido</th>
+                    <th>Hora</th>
+                    <th>Método</th>
+                    <th class="text-end">Monto</th>
+                    <th class="text-end">Propina</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="pg : ${pagos}">
+                    <td>
+                      <a th:href="@{/pedidos/{id}(id=${pg.pedido.id})}" class="fw-semibold">#<span th:text="${pg.pedido.id}">1</span></a>
+                      <div class="small text-muted" th:text="${pg.pedido.cliente != null ? pg.pedido.cliente.nombre : (pg.pedido.mesa != null ? pg.pedido.mesa.etiqueta : 'Cliente en mesa')}">Cliente</div>
+                    </td>
+                    <td class="small" th:text="${#temporals.format(pg.fecha, 'HH:mm')}">13:30</td>
+                    <td>
+                      <i class="bi me-1" th:classappend="'bi-' + ${pg.metodo.icono}"></i>
+                      <span th:text="${pg.metodo.etiqueta}">Efectivo</span>
+                      <div class="small text-muted" th:if="${pg.metodo.esEfectivo() and pg.montoRecibido != null}">
+                        Recibido: <span th:text="${simbolo + ' ' + #numbers.formatDecimal(pg.montoRecibido, 1, 2)}">S/ 100.00</span>
+                        · Vuelto: <span th:text="${simbolo + ' ' + #numbers.formatDecimal(pg.vuelto, 1, 2)}">S/ 25.00</span>
+                      </div>
+                      <div class="small text-muted" th:if="${pg.referencia != null}" th:text="'Ref: ' + ${pg.referencia}">Ref</div>
+                    </td>
+                    <td class="text-end" th:text="${simbolo + ' ' + #numbers.formatDecimal(pg.monto, 1, 2)}">S/ 75.00</td>
+                    <td class="text-end" th:text="${simbolo + ' ' + #numbers.formatDecimal(pg.propina, 1, 2)}">S/ 0.00</td>
+                    <td class="text-end fw-semibold" th:text="${simbolo + ' ' + #numbers.formatDecimal(pg.totalCobrado, 1, 2)}">S/ 75.00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historial de sesiones -->
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title"><i class="bi bi-clock-history me-1"></i>Historial de sesiones de caja</h5>
+      <div th:if="${#lists.isEmpty(historial)}" class="text-muted small">Todavía no hay sesiones registradas.</div>
+      <div class="table-responsive" th:if="${!#lists.isEmpty(historial)}">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Responsable</th>
+              <th>Apertura</th>
+              <th>Cierre</th>
+              <th class="text-end">Inicial</th>
+              <th class="text-end">Esperado</th>
+              <th class="text-end">Contado</th>
+              <th class="text-end">Diferencia</th>
+              <th>Estado</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="s : ${historial}">
+              <td th:text="${s.id}">1</td>
+              <td th:text="${s.usuario != null ? s.usuario.nombre : '—'}">Cajero</td>
+              <td class="small" th:text="${#temporals.format(s.fechaApertura, 'dd/MM/yyyy HH:mm')}">10/10/2026 08:00</td>
+              <td class="small" th:text="${s.fechaCierre != null ? #temporals.format(s.fechaCierre, 'dd/MM/yyyy HH:mm') : '—'}">10/10/2026 20:00</td>
+              <td class="text-end" th:text="${simbolo + ' ' + #numbers.formatDecimal(s.montoInicial, 1, 2)}">S/ 100.00</td>
+              <td class="text-end" th:text="${s.montoEsperado != null ? simbolo + ' ' + #numbers.formatDecimal(s.montoEsperado, 1, 2) : '—'}">S/ 300.00</td>
+              <td class="text-end" th:text="${s.montoContado != null ? simbolo + ' ' + #numbers.formatDecimal(s.montoContado, 1, 2) : '—'}">S/ 300.00</td>
+              <td class="text-end fw-semibold"
+                  th:classappend="${s.diferencia != null and s.diferencia.compareTo(T(java.math.BigDecimal).ZERO) != 0} ? 'text-danger' : ''"
+                  th:text="${s.diferencia != null ? simbolo + ' ' + #numbers.formatDecimal(s.diferencia, 1, 2) : '—'}">S/ 0.00</td>
+              <td><span class="badge" th:classappend="'text-bg-' + ${s.estado.color}" th:text="${s.estado.etiqueta}">Abierta</span></td>
+              <td class="small text-muted" th:text="${s.observacion != null ? s.observacion : '—'}">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <a th:href="@{/}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

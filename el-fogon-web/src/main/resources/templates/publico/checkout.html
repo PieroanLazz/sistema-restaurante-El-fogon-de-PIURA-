@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Finalizar pedido')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container"
+      th:with="simbolo=${config.simboloMoneda != null ? config.simboloMoneda : 'S/'}">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="m-0"><i class="bi bi-bag-check me-1"></i>Finalizar pedido</h2>
+    <a th:href="@{/carrito}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al carrito</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Formulario -->
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-body p-4">
+          <form th:action="@{/checkout}" th:object="${form}" method="post" novalidate id="formCheckout">
+            <h5 class="fw-bold mb-3"><i class="bi bi-person me-1 text-brasa"></i>Tus datos</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="nombre" class="form-label fw-semibold">Nombre completo *</label>
+                <input type="text" id="nombre" th:field="*{nombre}" class="form-control" maxlength="100"
+                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="correo" class="form-label fw-semibold">Correo electrónico *</label>
+                <input type="email" id="correo" th:field="*{correo}" class="form-control" maxlength="100"
+                       th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{correo}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="telefono" class="form-label fw-semibold">Teléfono / celular *</label>
+                <input type="tel" id="telefono" th:field="*{telefono}" class="form-control" maxlength="9"
+                       placeholder="9 dígitos"
+                       th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{telefono}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="metodoPagoPreferido" class="form-label fw-semibold">Método de pago preferido</label>
+                <select id="metodoPagoPreferido" th:field="*{metodoPagoPreferido}" class="form-select">
+                  <option th:each="m : ${metodos}" th:value="${m.name()}" th:text="${m.etiqueta}">Efectivo</option>
+                </select>
+                <div class="form-text small">El pago se registra al recibir o recoger tu pedido.</div>
+              </div>
+            </div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-truck me-1 text-brasa"></i>Entrega</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="modalidad" class="form-label fw-semibold">Modalidad *</label>
+                <select id="modalidad" th:field="*{modalidad}" class="form-select"
+                        th:classappend="${#fields.hasErrors('modalidad')} ? 'is-invalid'">
+                  <option th:each="m : ${T(pe.elfogon.web.model.Modalidad).values()}"
+                          th:if="${m.name() == 'DELIVERY' or m.name() == 'RECOJO'}"
+                          th:value="${m}" th:text="${m.etiqueta}">Delivery</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{modalidad}"></div>
+              </div>
+              <div class="col-md-6" id="divDireccion">
+                <label for="direccion" class="form-label fw-semibold">Dirección de entrega *</label>
+                <input type="text" id="direccion" th:field="*{direccion}" class="form-control" maxlength="150"
+                       placeholder="Av. / Calle, número, distrito, referencia"
+                       th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{direccion}"></div>
+              </div>
+            </div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text me-1 text-brasa"></i>Detalles adicionales</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="codigoCupon" class="form-label fw-semibold">Código de cupón (opcional)</label>
+                <input type="text" id="codigoCupon" th:field="*{codigoCupon}" class="form-control" maxlength="20"
+                       placeholder="Ej: FOGON10" autocomplete="off"
+                       th:classappend="${#fields.hasErrors('codigoCupon')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{codigoCupon}"></div>
+              </div>
+              <div class="col-12">
+                <label for="notas" class="form-label fw-semibold">Notas para el pedido (opcional)</label>
+                <input type="text" id="notas" th:field="*{notas}" class="form-control" maxlength="300"
+                       placeholder="Sin ají, sin cebolla, indicaciones de entrega…"
+                       th:classappend="${#fields.hasErrors('notas')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{notas}"></div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+              <a th:href="@{/carrito}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al carrito</a>
+              <button type="submit" class="btn btn-brasa btn-lg"><i class="bi bi-check-circle me-1"></i>Confirmar pedido</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen del pedido -->
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-receipt me-1"></i>Resumen de tu pedido</h5>
+          <ul class="list-group list-group-flush mb-3">
+            <li th:each="l : ${lineas}" class="list-group-item px-0 d-flex justify-content-between gap-2">
+              <span>
+                <span class="badge text-bg-secondary me-1" th:text="${l.cantidad}">1</span>
+                <span th:text="${l.plato.nombre}">Plato</span>
+              </span>
+              <span class="text-nowrap" th:text="${simbolo + ' ' + #numbers.formatDecimal(l.subtotal, 1, 2)}">S/ 28.00</span>
+            </li>
+          </ul>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Subtotal</span>
+            <strong th:text="${simbolo + ' ' + #numbers.formatDecimal(subtotal, 1, 2)}">S/ 0.00</strong>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-2">
+            <span>Envío (si eliges delivery)</span>
+            <span th:text="${simbolo + ' ' + #numbers.formatDecimal(config.costoEnvio, 1, 2)}">S/ 6.00</span>
+          </div>
+          <div class="alert alert-light border small mb-0">
+            <i class="bi bi-info-circle me-1"></i>
+            El descuento del cupón y el total final se calculan al confirmar el pedido. Luego podrás seguir su estado con tu código.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const selModalidad = document.getElementById('modalidad');
+  const divDireccion = document.getElementById('divDireccion');
+  const inpDireccion = document.getElementById('direccion');
+
+  function toggleDireccion() {
+    const esDelivery = selModalidad.value === 'DELIVERY';
+    divDireccion.style.display = esDelivery ? '' : 'none';
+    inpDireccion.required = esDelivery;
+  }
+
+  selModalidad.addEventListener('change', toggleDireccion);
+  toggleDireccion();
+});
+</script>
+</body>
+</html>

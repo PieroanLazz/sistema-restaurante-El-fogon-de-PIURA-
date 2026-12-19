@@ -4,12 +4,15 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
 
-<main class="container">
+<main class="container" th:with="esAdmin=${usuarioActual != null and usuarioActual.rol.name() == 'ADMIN'}">
   <div th:replace="~{fragments/layout :: mensajes}"></div>
 
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="m-0">Platos de la carta</h2>
-    <a th:href="@{/platos/nuevo}" class="btn btn-brasa"><i class="bi bi-plus-circle"></i> Nuevo plato</a>
+    <div>
+      <h2 class="m-0">Platos de la carta</h2>
+      <p class="text-muted small mb-0">Cocina puede marcar platos como agotados o disponibles en tiempo real.</p>
+    </div>
+    <a th:if="${esAdmin}" th:href="@{/platos/nuevo}" class="btn btn-brasa"><i class="bi bi-plus-circle"></i> Nuevo plato</a>
   </div>
 
   <form class="row g-2 mb-3" th:action="@{/platos}" method="get">
@@ -25,7 +28,8 @@
   <div class="card"><div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
       <thead><tr>
-        <th>#</th><th>Nombre</th><th>Categoría</th><th>Descripción</th><th class="text-end">Precio</th><th>Estado</th><th class="text-end">Acciones</th>
+        <th>#</th><th>Nombre</th><th>Categoría</th><th>Descripción</th><th class="text-end">Precio</th>
+        <th>Estado</th><th class="text-end">Acciones</th>
       </tr></thead>
       <tbody>
         <tr th:each="p : ${platos}">
@@ -39,8 +43,17 @@
             <span th:unless="${p.disponible}" class="badge text-bg-secondary">Agotado</span>
           </td>
           <td class="text-end text-nowrap">
-            <a th:href="@{/platos/{id}/editar(id=${p.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
-            <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar"
+            <form th:action="@{/platos/{id}/disponibilidad(id=${p.id})}" method="post" class="d-inline">
+              <button type="submit" class="btn btn-sm"
+                      th:classappend="${p.disponible} ? 'btn-outline-warning' : 'btn-outline-success'"
+                      th:title="${p.disponible} ? 'Marcar como agotado' : 'Marcar como disponible'">
+                <i class="bi" th:classappend="${p.disponible} ? 'bi-toggle-on' : 'bi-toggle-off'"></i>
+                <span th:text="${p.disponible} ? 'Agotar' : 'Activar'">Estado</span>
+              </button>
+            </form>
+            <a th:if="${esAdmin}" th:href="@{/platos/{id}/editar(id=${p.id})}"
+               class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+            <button th:if="${esAdmin}" type="button" class="btn btn-sm btn-outline-danger" title="Eliminar"
                     data-bs-toggle="modal" data-bs-target="#modalEliminar"
                     th:attr="data-url=@{/platos/{id}/eliminar(id=${p.id})},data-nombre=${p.nombre}"><i class="bi bi-trash3"></i></button>
           </td>

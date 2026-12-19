@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="m-0"><i class="bi bi-person-badge me-1"></i>Usuarios del personal</h2>
+      <p class="text-muted small mb-0">Cuentas de acceso al sistema con su rol: administrador, cajero, mozo o cocina.</p>
+    </div>
+    <a th:href="@{/usuarios/nuevo}" class="btn btn-brasa"><i class="bi bi-plus-circle me-1"></i>Nuevo usuario</a>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Correo (usuario)</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Creado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="u : ${usuarios}">
+            <td th:text="${u.id}">1</td>
+            <td class="fw-semibold">
+              <span th:text="${u.nombre}">Administrador</span>
+              <span th:if="${usuarioActual != null and u.id == usuarioActual.id}" class="badge text-bg-info ms-1">Tú</span>
+            </td>
+            <td th:text="${u.correo}">admin@elfogon.pe</td>
+            <td>
+              <span class="badge text-bg-secondary">
+                <i class="bi me-1" th:classappend="'bi-' + ${u.rol.icono}"></i><span th:text="${u.rol.etiqueta}">Administrador</span>
+              </span>
+            </td>
+            <td>
+              <span th:if="${u.activo}" class="badge text-bg-success">Activo</span>
+              <span th:unless="${u.activo}" class="badge text-bg-danger">Inactivo</span>
+            </td>
+            <td class="small" th:text="${#temporals.format(u.creadoEn, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+            <td class="text-end text-nowrap">
+              <a th:href="@{/usuarios/{id}/editar(id=${u.id})}" class="btn btn-sm btn-outline-secondary" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <button th:if="${usuarioActual == null or u.id != usuarioActual.id}" type="button"
+                      class="btn btn-sm btn-outline-danger" title="Desactivar usuario"
+                      data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                      th:attr="data-url=@{/usuarios/{id}/eliminar(id=${u.id})},data-nombre=${u.nombre}">
+                <i class="bi bi-person-x"></i>
+              </button>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(usuarios)}">
+            <td colspan="7" class="text-center text-muted py-4">No hay usuarios registrados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="form-text small mt-2">
+    <i class="bi bi-info-circle me-1"></i>Los usuarios no se eliminan físicamente: se desactivan para conservar el historial de pagos y comprobantes.
+    No puedes desactivar tu propia cuenta ni dejar el sistema sin al menos un administrador activo.
+  </p>
+
+  <div class="mt-3">
+    <a th:href="@{/}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inicio</a>
+  </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalEliminar}"></div>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

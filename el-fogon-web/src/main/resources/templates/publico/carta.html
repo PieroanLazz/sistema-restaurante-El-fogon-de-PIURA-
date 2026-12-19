@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Carta')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container"
+      th:with="simbolo=${config.simboloMoneda != null ? config.simboloMoneda : 'S/'}">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <!-- Portada -->
+  <section class="hero p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h1 class="display-6 fw-bold mb-2" th:text="${config.nombreComercial != null ? config.nombreComercial : 'El Fogón de Piura'}">El Fogón de Piura</h1>
+        <p class="lead mb-2">Nuestra carta digital: elige tus platos favoritos y haz tu pedido para delivery o recojo en tienda.</p>
+        <div class="small opacity-75 d-flex flex-wrap gap-3">
+          <span th:if="${config.direccion != null}"><i class="bi bi-geo-alt me-1"></i><span th:text="${config.direccion}">Dirección</span></span>
+          <span th:if="${config.telefono != null}"><i class="bi bi-telephone me-1"></i><span th:text="${config.telefono}">Teléfono</span></span>
+          <span><i class="bi bi-truck me-1"></i>Delivery: <strong th:text="${simbolo + ' ' + #numbers.formatDecimal(config.costoEnvio, 1, 2)}">S/ 6.00</strong></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a th:href="@{/carrito}" class="btn btn-brasa btn-lg">
+            <i class="bi bi-cart3 me-1"></i>Ver carrito
+            <span th:if="${carritoCantidad > 0}" class="badge text-bg-warning ms-1" th:text="${carritoCantidad}">0</span>
+          </a>
+          <a th:href="@{/reservar}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-calendar-plus me-1"></i>Reservar mesa
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4 text-lg-end d-none d-lg-block">
+        <i class="bi bi-fire" style="font-size: 6rem; color: var(--algarrobo);"></i>
+      </div>
+    </div>
+  </section>
+
+  <div th:if="${#lists.isEmpty(categoriasMenu)}" class="alert alert-info">
+    <i class="bi bi-info-circle me-1"></i>La carta aún no tiene categorías ni platos disponibles.
+  </div>
+
+  <!-- Navegación por categorías -->
+  <div th:if="${!#lists.isEmpty(categoriasMenu)}" class="d-flex flex-wrap gap-2 mb-4">
+    <a th:each="cm : ${categoriasMenu}" th:href="'#cat-' + ${cm.categoria.id}"
+       class="cat-pill" th:text="${cm.categoria.nombre}">Categoría</a>
+  </div>
+
+  <!-- Secciones de la carta -->
+  <div th:each="cm : ${categoriasMenu}" class="mb-5">
+    <div class="d-flex align-items-center gap-2 mb-3 border-bottom pb-2" th:id="'cat-' + ${cm.categoria.id}">
+      <h3 class="fw-bold mb-0 fs-4"><i class="bi bi-bookmark-star text-brasa me-1"></i><span th:text="${cm.categoria.nombre}">Categoría</span></h3>
+    </div>
+    <div th:if="${#lists.isEmpty(cm.platos)}" class="text-muted small fst-italic">No hay platos en esta categoría.</div>
+    <div class="row g-3" th:if="${!#lists.isEmpty(cm.platos)}">
+      <div class="col-md-6 col-lg-4" th:each="p : ${cm.platos}">
+        <div class="card plato-card" th:classappend="${!p.disponible} ? 'agotado' : ''">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h5 class="fw-bold mb-0" th:text="${p.nombre}">Plato</h5>
+              <span th:unless="${p.disponible}" class="badge text-bg-secondary">Agotado</span>
+            </div>
+            <p class="text-muted small flex-grow-1 my-2"
+               th:text="${p.descripcion != null and !p.descripcion.isBlank() ? p.descripcion : 'Sin descripción.'}">Descripción</p>
+            <div class="d-flex justify-content-between align-items-center mt-2 gap-2">
+              <span class="plato-precio" th:text="${simbolo + ' ' + #numbers.formatDecimal(p.precio, 1, 2)}">S/ 28.00</span>
+              <form th:if="${p.disponible}" th:action="@{/carrito/agregar}" method="post" class="d-inline">
+                <input type="hidden" name="platoId" th:value="${p.id}">
+                <input type="hidden" name="cantidad" value="1">
+                <button type="submit" class="btn btn-sm btn-brasa"><i class="bi bi-cart-plus me-1"></i>Agregar</button>
+              </form>
+              <button th:unless="${p.disponible}" type="button" class="btn btn-sm btn-outline-secondary" disabled>Agotado</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-4" th:if="${config.correo != null or config.telefono != null}">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <strong>¿Tienes alguna consulta?</strong>
+        <span class="text-muted small">Escríbenos o llámanos para pedidos especiales.</span>
+      </div>
+      <div class="d-flex gap-3">
+        <span th:if="${config.telefono != null}"><i class="bi bi-telephone me-1 text-brasa"></i><span th:text="${config.telefono}">999999999</span></span>
+        <span th:if="${config.correo != null}"><i class="bi bi-envelope me-1 text-brasa"></i><span th:text="${config.correo}">correo@elfogon.pe</span></span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

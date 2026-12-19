@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cocina')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container-fluid px-3 px-lg-4">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="m-0"><i class="bi bi-fire text-brasa me-1"></i>Tablero de cocina</h2>
+      <p class="text-muted small mb-0">Comandas activas ordenadas por hora de registro. Inicia la preparación y marca los pedidos listos.</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="badge text-bg-info">Recibidos: <span th:text="${#lists.size(porPreparar)}">0</span></span>
+      <span class="badge text-bg-warning">En preparación: <span th:text="${#lists.size(enPreparacion)}">0</span></span>
+      <span class="badge text-bg-primary">Listos: <span th:text="${#lists.size(listos)}">0</span></span>
+      <a th:href="@{/cocina}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Recibidos -->
+    <div class="col-lg-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h5 class="mb-0"><span class="badge text-bg-info me-1">1</span>Recibidos</h5>
+        <span class="text-muted small" th:text="${#lists.size(porPreparar)} + ' pedido(s)'">0</span>
+      </div>
+      <div th:if="${#lists.isEmpty(porPreparar)}" class="alert alert-light border text-muted text-center py-4">
+        <i class="bi bi-inbox fs-3 d-block mb-1"></i>No hay pedidos nuevos.
+      </div>
+      <div th:each="p : ${porPreparar}" class="card comanda-card mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="fw-bold fs-5">#<span th:text="${p.id}">1</span> <code class="fs-6" th:text="${p.codigo}">P-XXXX</code></div>
+              <div class="small text-muted">
+                <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">10/10 13:00</span>
+                · <span th:text="${p.modalidad.etiqueta}">Delivery</span>
+                <span th:if="${p.mesa != null}"> · <span th:text="${p.mesa.etiqueta}">Mesa 2</span></span>
+              </div>
+            </div>
+            <span class="badge text-bg-info" th:text="${p.estado.etiqueta}">Recibido</span>
+          </div>
+          <div class="small mb-2">
+            <i class="bi bi-person me-1"></i><span th:text="${p.cliente != null ? p.cliente.nombre : (p.mesa != null ? p.mesa.etiqueta : 'Cliente en mesa')}">Cliente</span>
+          </div>
+          <div th:if="${p.notas != null}" class="alert alert-warning py-1 px-2 small mb-2">
+            <i class="bi bi-chat-left-text me-1"></i><span th:text="${p.notas}">Notas</span>
+          </div>
+          <ul class="list-unstyled mb-3">
+            <li th:each="d : ${p.detalles}" class="item-lista py-1 d-flex justify-content-between gap-2">
+              <span>
+                <strong th:text="${d.cantidad} + ' × '">1 ×</strong><span th:text="${d.plato.nombre}">Plato</span>
+                <span th:if="${d.nota != null}" class="d-block small text-muted fst-italic ps-3" th:text="${d.nota}">Nota</span>
+              </span>
+            </li>
+          </ul>
+          <form th:action="@{/cocina/{id}/estado(id=${p.id})}" method="post">
+            <input type="hidden" name="estado" value="EN_PREPARACION">
+            <button type="submit" class="btn btn-warning w-100">
+              <i class="bi bi-play-fill me-1"></i>Iniciar preparación
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- En preparación -->
+    <div class="col-lg-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h5 class="mb-0"><span class="badge text-bg-warning me-1">2</span>En preparación</h5>
+        <span class="text-muted small" th:text="${#lists.size(enPreparacion)} + ' pedido(s)'">0</span>
+      </div>
+      <div th:if="${#lists.isEmpty(enPreparacion)}" class="alert alert-light border text-muted text-center py-4">
+        <i class="bi bi-inbox fs-3 d-block mb-1"></i>No hay pedidos en preparación.
+      </div>
+      <div th:each="p : ${enPreparacion}" class="card comanda-card mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="fw-bold fs-5">#<span th:text="${p.id}">1</span> <code class="fs-6" th:text="${p.codigo}">P-XXXX</code></div>
+              <div class="small text-muted">
+                <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">10/10 13:00</span>
+                · <span th:text="${p.modalidad.etiqueta}">Delivery</span>
+                <span th:if="${p.mesa != null}"> · <span th:text="${p.mesa.etiqueta}">Mesa 2</span></span>
+              </div>
+            </div>
+            <span class="badge text-bg-warning" th:text="${p.estado.etiqueta}">En preparación</span>
+          </div>
+          <div class="small mb-2">
+            <i class="bi bi-person me-1"></i><span th:text="${p.cliente != null ? p.cliente.nombre : (p.mesa != null ? p.mesa.etiqueta : 'Cliente en mesa')}">Cliente</span>
+          </div>
+          <div th:if="${p.notas != null}" class="alert alert-warning py-1 px-2 small mb-2">
+            <i class="bi bi-chat-left-text me-1"></i><span th:text="${p.notas}">Notas</span>
+          </div>
+          <ul class="list-unstyled mb-3">
+            <li th:each="d : ${p.detalles}" class="item-lista py-1 d-flex justify-content-between gap-2">
+              <span>
+                <strong th:text="${d.cantidad} + ' × '">1 ×</strong><span th:text="${d.plato.nombre}">Plato</span>
+                <span th:if="${d.nota != null}" class="d-block small text-muted fst-italic ps-3" th:text="${d.nota}">Nota</span>
+              </span>
+            </li>
+          </ul>
+          <form th:action="@{/cocina/{id}/estado(id=${p.id})}" method="post">
+            <input type="hidden" name="estado" value="LISTO">
+            <button type="submit" class="btn btn-algarrobo w-100">
+              <i class="bi bi-check2-circle me-1"></i>Marcar como listo
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listos -->
+    <div class="col-lg-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h5 class="mb-0"><span class="badge text-bg-primary me-1">3</span>Listos para servir / entregar</h5>
+        <span class="text-muted small" th:text="${#lists.size(listos)} + ' pedido(s)'">0</span>
+      </div>
+      <div th:if="${#lists.isEmpty(listos)}" class="alert alert-light border text-muted text-center py-4">
+        <i class="bi bi-inbox fs-3 d-block mb-1"></i>No hay pedidos listos esperando salida.
+      </div>
+      <div th:each="p : ${listos}" class="card comanda-card mb-3" style="border-left-color: #C9974B;">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="fw-bold fs-5">#<span th:text="${p.id}">1</span> <code class="fs-6" th:text="${p.codigo}">P-XXXX</code></div>
+              <div class="small text-muted">
+                <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">10/10 13:00</span>
+                · <span th:text="${p.modalidad.etiqueta}">Delivery</span>
+                <span th:if="${p.mesa != null}"> · <span th:text="${p.mesa.etiqueta}">Mesa 2</span></span>
+              </div>
+            </div>
+            <span class="badge text-bg-primary" th:text="${p.estado.etiqueta}">Listo</span>
+          </div>
+          <div class="small mb-2">
+            <i class="bi bi-person me-1"></i><span th:text="${p.cliente != null ? p.cliente.nombre : (p.mesa != null ? p.mesa.etiqueta : 'Cliente en mesa')}">Cliente</span>
+          </div>
+          <ul class="list-unstyled mb-2">
+            <li th:each="d : ${p.detalles}" class="item-lista py-1">
+              <strong th:text="${d.cantidad} + ' × '">1 ×</strong><span th:text="${d.plato.nombre}">Plato</span>
+              <span th:if="${d.nota != null}" class="d-block small text-muted fst-italic ps-3" th:text="${d.nota}">Nota</span>
+            </li>
+          </ul>
+          <div class="alert alert-light border small mb-0 py-2">
+            <i class="bi bi-info-circle me-1"></i>
+            <span th:if="${p.modalidad.name() == 'DELIVERY'}">Entregar al repartidor desde Pedidos o Salón.</span>
+            <span th:if="${p.modalidad.name() != 'DELIVERY'}">Servir en salón o entregar en mostrador.</span>
+            <span th:if="${!p.pagado}" class="text-danger d-block mt-1">Pago pendiente.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -5,6 +5,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pe.elfogon.web.exception.ReglaNegocioException;
 import pe.elfogon.web.model.Plato;
 import pe.elfogon.web.service.PlatoService;
 
@@ -47,7 +48,11 @@ public class PlatoRestController {
             return ResponseEntity.badRequest().body("Debe especificar la categoría del plato con su ID");
         }
         plato.setId(null);
-        platos.guardar(plato);
+        try {
+            platos.guardar(plato);
+        } catch (ReglaNegocioException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
         return ResponseEntity.created(URI.create("/api/platos/" + plato.getId())).body(plato);
     }
 
@@ -61,7 +66,11 @@ public class PlatoRestController {
             return ResponseEntity.badRequest().body("Debe especificar la categoría del plato con su ID");
         }
         plato.setId(id);
-        platos.guardar(plato);
+        try {
+            platos.guardar(plato);
+        } catch (ReglaNegocioException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
         return ResponseEntity.ok(plato);
     }
 
@@ -77,6 +86,8 @@ public class PlatoRestController {
         } catch (DataIntegrityViolationException ex) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body("No se puede eliminar el plato porque figura en pedidos.");
+        } catch (ReglaNegocioException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 }

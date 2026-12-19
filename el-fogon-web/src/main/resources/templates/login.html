@@ -7,53 +7,82 @@
 <main class="container">
   <div th:replace="~{fragments/layout :: mensajes}"></div>
 
-  <div class="row justify-content-center mt-4">
-    <div class="col-md-6 col-lg-5">
-      <div class="card shadow-sm border-0">
-        <div class="card-body p-4 p-md-5">
-          <div class="text-center mb-4">
-            <div class="display-6 text-warning mb-2"><i class="bi bi-fire"></i></div>
-            <h3 class="fw-bold">Iniciar Sesión</h3>
-            <p class="text-muted small">Ingresa tus credenciales para acceder a tu cuenta en El Fogón de Piura</p>
+  <div class="row justify-content-center">
+    <div class="col-xl-10 col-xxl-9">
+      <div class="login-shell">
+
+        <!-- Panel de marca -->
+        <div class="login-brand">
+          <div class="login-brand-icon"><i class="bi bi-fire"></i></div>
+          <h2 class="login-brand-title">El Fogón <span>de Piura</span></h2>
+          <p class="login-brand-sub">
+            El sistema que mueve tu restaurante: caja, salón, cocina y administración en un solo lugar.
+          </p>
+          <ul class="login-features">
+            <li><i class="bi bi-cart3"></i> Pedidos en línea, delivery y salón</li>
+            <li><i class="bi bi-fire"></i> Cocina en tiempo real (KDS)</li>
+            <li><i class="bi bi-cash-stack"></i> Caja, arqueo y reportes de ventas</li>
+            <li><i class="bi bi-receipt"></i> Boletas y facturas en PDF</li>
+          </ul>
+        </div>
+
+        <!-- Panel de formulario -->
+        <div class="login-form-side">
+          <div class="mb-4">
+            <h3 class="fw-bold mb-1">Acceso del personal</h3>
+            <p class="text-muted small mb-0">Ingresa con tu cuenta para operar el restaurante.</p>
+          </div>
+
+          <div th:if="${errorLogin}" class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${errorLogin}">Error</span>
+          </div>
+          <div th:if="${okLogin}" class="alert alert-success" role="alert">
+            <i class="bi bi-check-circle-fill me-1"></i><span th:text="${okLogin}">Sesión cerrada</span>
           </div>
 
           <form th:action="@{/login}" method="post">
             <div class="mb-3">
-              <label for="correo" class="form-label">Correo electrónico</label>
+              <label for="username" class="form-label">Correo electrónico</label>
               <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                <input type="email" id="correo" name="correo" class="form-control" placeholder="ejemplo@correo.com" required autofocus>
+                <input type="email" id="username" name="username" class="form-control"
+                       placeholder="ejemplo@elfogon.pe" autocomplete="username" required autofocus>
               </div>
             </div>
 
             <div class="mb-4">
-              <label for="contrasena" class="form-label">Contraseña</label>
+              <label for="password" class="form-label">Contraseña</label>
               <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-key"></i></span>
-                <input type="password" id="contrasena" name="contrasena" class="form-control" placeholder="••••••••" required>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="••••••••" autocomplete="current-password" required>
               </div>
             </div>
 
-            <button type="submit" class="btn btn-brasa w-100 py-2 fw-semibold">
+            <button type="submit" class="btn btn-brasa w-100 py-2">
               <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
             </button>
           </form>
 
-          <hr class="my-4">
-
-          <div class="bg-light p-3 rounded small text-muted">
-            <strong><i class="bi bi-info-circle me-1"></i> Cuentas de prueba:</strong>
+          <div th:if="${demoData}" class="demo-box mt-4">
+            <strong><i class="bi bi-info-circle me-1"></i> Cuentas de demostración:</strong>
             <ul class="mb-0 mt-1 ps-3">
-              <li><code>piero@correo.com</code> / <code>1234</code></li>
-              <li><code>maria@correo.com</code> / <code>1234</code></li>
-              <li><code>carlos@correo.com</code> / <code>1234</code></li>
+              <li><code>admin@elfogon.pe</code> / <code>admin123</code> · Administrador</li>
+              <li><code>caja@elfogon.pe</code> / <code>caja123</code> · Caja</li>
+              <li><code>mozo@elfogon.pe</code> / <code>mozo123</code> · Mozo / Salón</li>
+              <li><code>cocina@elfogon.pe</code> / <code>cocina123</code> · Cocina</li>
             </ul>
+            <div class="mt-2">Cambia estas contraseñas antes de usar el sistema en producción.</div>
           </div>
 
-          <div class="text-center mt-3 small">
-            ¿No tienes cuenta? <a th:href="@{/clientes/nuevo}" class="fw-semibold">Regístrate como nuevo cliente</a>
+          <hr class="my-4">
+          <div class="text-center small">
+            ¿Eres cliente? No necesitas cuenta:
+            <a th:href="@{/carta}" class="fw-semibold">Ver la carta</a> ·
+            <a th:href="@{/reservar}" class="fw-semibold">Reservar mesa</a>
           </div>
         </div>
+
       </div>
     </div>
   </div>
@@ -62,4 +91,3 @@
 <footer th:replace="~{fragments/layout :: pie}"></footer>
 </body>
 </html>
-

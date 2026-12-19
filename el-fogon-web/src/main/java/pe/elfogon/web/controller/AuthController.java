@@ -1,57 +1,41 @@
 package pe.elfogon.web.controller;
 
-import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import pe.elfogon.web.model.Cliente;
-import pe.elfogon.web.service.ClienteService;
-
-import java.util.Optional;
+import pe.elfogon.web.model.Usuario;
 
 @Controller
 public class AuthController {
 
-    private final ClienteService clientes;
-
-    public AuthController(ClienteService clientes) {
-        this.clientes = clientes;
-    }
+    @Value("${app.demo-data:true}")
+    private boolean demoData;
 
     @GetMapping("/login")
-    public String loginForm(HttpSession session, Model model) {
-        if (session.getAttribute("usuarioLogueado") != null) {
+    public String login(Authentication auth, @RequestParam(required = false) String error,
+                        @RequestParam(required = false) String logout, Model model) {
+        if (auth != null && auth.getPrincipal() instanceof Usuario) {
             return "redirect:/";
         }
+        if (error != null) {
+            model.addAttribute("errorLogin", "Correo o contraseña incorrectos. Verifica tus datos.");
+        }
+        if (logout != null) {
+            model.addAttribute("okLogin", "Has cerrado sesión correctamente.");
+        }
+        model.addAttribute("demoData", demoData);
         model.addAttribute("activo", "login");
         return "login";
     }
 
-    @PostMapping("/login")
-    public String login(@RequestParam String correo,
-                        @RequestParam String contrasena,
-                        HttpSession session,
-                        RedirectAttributes flash) {
-        Optional<Cliente> opt = clientes.autenticar(correo, contrasena);
-        if (opt.isPresent()) {
-            Cliente cliente = opt.get();
-            session.setAttribute("usuarioLogueado", cliente);
-            flash.addFlashAttribute("ok", "¡Bienvenido, " + cliente.getNombre() + "!");
-            return "redirect:/";
-        }
-        flash.addFlashAttribute("error", "Correo o contraseña incorrectos. Verifica tus datos.");
-        return "redirect:/login";
-    }
-
-    @GetMapping("/logout")
-    public String logout(HttpSession session, RedirectAttributes flash) {
-        session.removeAttribute("usuarioLogueado");
-        session.invalidate();
-        flash.addFlashAttribute("ok", "Has cerrado sesión correctamente.");
-        return "redirect:/login";
+    /** Acepta GET y también el FORWARD de un POST denegado (AccessDeniedHandler). */
+    @RequestMapping("/403")
+    public String prohibido(Model model) {
+        model.addAttribute("activo", "");
+        return "errores/403";
     }
 }
-

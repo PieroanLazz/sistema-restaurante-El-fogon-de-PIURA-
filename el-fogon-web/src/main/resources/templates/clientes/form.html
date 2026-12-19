@@ -27,19 +27,16 @@
         </div>
 
         <div class="col-md-6">
-          <label for="contrasena" class="form-label">Contraseña *</label>
-          <input type="password" id="contrasena" th:field="*{contrasena}" class="form-control" maxlength="100"
-                 th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'">
-          <div class="invalid-feedback" th:errors="*{contrasena}"></div>
-          <div class="form-text">Mínimo 4 caracteres. Se cifrará cuando se implemente Spring Security.</div>
-        </div>
-
-        <div class="col-md-6">
           <label for="telefono" class="form-label">Teléfono</label>
           <input type="tel" id="telefono" th:field="*{telefono}" class="form-control" maxlength="9" placeholder="9 dígitos"
                  th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
           <div class="invalid-feedback" th:errors="*{telefono}"></div>
         </div>
+      </div>
+
+      <div class="form-text mt-3">
+        <i class="bi bi-info-circle me-1"></i>
+        Los clientes no inician sesión en el sistema: sus datos se usan para pedidos, reservas y comprobantes.
       </div>
 
       <div class="mt-4 d-flex gap-2">

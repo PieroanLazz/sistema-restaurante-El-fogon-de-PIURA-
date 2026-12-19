@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reserva solicitada')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activo})}"></nav>
+
+<main class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-body p-4 p-md-5 text-center">
+          <div class="display-4 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+          <h2 class="fw-bold">¡Solicitud de reserva recibida!</h2>
+          <p class="text-muted">
+            Gracias, <strong th:text="${reserva.cliente != null ? reserva.cliente.nombre : ''}">Cliente</strong>.
+            Te contactaremos para confirmar la disponibilidad de tu reserva.
+          </p>
+
+          <div class="table-responsive text-start mt-4">
+            <table class="table table-borderless mb-0">
+              <tr th:if="${reserva.id != null}">
+                <td class="text-muted" style="width:40%">N.º de reserva:</td>
+                <td class="fw-semibold" th:text="'#' + ${reserva.id}">#1</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Zona:</td>
+                <td class="fw-semibold" th:text="${reserva.zona != null ? reserva.zona.nombre : '—'}">Terraza</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Fecha:</td>
+                <td class="fw-semibold" th:text="${#temporals.format(reserva.fecha, 'dd/MM/yyyy')}">10/10/2026</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Hora:</td>
+                <td class="fw-semibold" th:text="${#temporals.format(reserva.hora, 'HH:mm')}">13:00</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Personas:</td>
+                <td class="fw-semibold" th:text="${reserva.numPersonas}">4</td>
+              </tr>
+              <tr th:if="${reserva.nota != null}">
+                <td class="text-muted">Nota:</td>
+                <td th:text="${reserva.nota}">Cumpleaños</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Estado:</td>
+                <td>
+                  <span class="badge" th:classappend="'text-bg-' + ${reserva.estado.color}" th:text="${reserva.estado.etiqueta}">Pendiente</span>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="alert alert-light border small mt-4 text-start">
+            <i class="bi bi-info-circle me-1"></i>
+            La reserva está pendiente de confirmación por el restaurante. Si necesitas modificarla o cancelarla,
+            comunícate con nosotros.
+            <span th:if="${config.telefono != null}">Teléfono: <strong th:text="${config.telefono}">999999999</strong>.</span>
+            <span th:if="${config.correo != null}">Correo: <strong th:text="${config.correo}">correo@elfogon.pe</strong>.</span>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            <a th:href="@{/carta}" class="btn btn-brasa"><i class="bi bi-journal-text me-1"></i>Ver la carta</a>
+            <a th:href="@{/reservar}" class="btn btn-outline-secondary"><i class="bi bi-calendar-plus me-1"></i>Hacer otra reserva</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
