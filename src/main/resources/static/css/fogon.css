@@ -136,6 +136,23 @@ a:focus-visible, .btn:focus-visible, .form-control:focus-visible, .form-select:f
   margin-top: .2rem;
 }
 
+/* Logo emblema (SVG) */
+.fogon-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex: 0 0 auto;
+  box-shadow: 0 3px 14px rgba(194, 83, 47, .45);
+}
+.fogon-logo-sm { width: 30px; height: 30px; border-radius: 9px; }
+.login-brand-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 17px;
+  margin-bottom: 1.4rem;
+  box-shadow: 0 8px 26px rgba(194, 83, 47, .55);
+}
+
 /* Enlaces */
 .sidebar-nav { flex: 1 1 auto; overflow-y: auto; padding: .9rem .8rem 1rem; }
 .sidebar-seccion {

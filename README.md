@@ -1,5 +1,9 @@
 # El Fogón de Piura — Sistema Web de Restaurante (v3.1)
 
+<p align="center">
+  <img src="docs/logo-el-fogon.jpg" alt="Logo El Fogón de Piura" width="260"/>
+</p>
+
 Sistema web completo para operar un restaurante real: **carta digital con pedidos en línea**, **control de mesas por zona**, **POS con cupones y pagos**, **pantalla de cocina (KDS)**, **caja con arqueo**, **comprobantes PDF (boleta/factura)**, **reservas**, **reportes con exportación CSV**, **configuración del negocio** y **usuarios con roles**.
 
 Desarrollado con **Spring Boot 3.3.5**, **Spring Security 6**, **Thymeleaf**, **Bootstrap 5**, **Spring Data JPA**, **Flyway** e **iText 7** sobre **MySQL/MariaDB**. Mantiene la identidad visual y la estructura del proyecto original del curso *Marcos de Desarrollo Web (UTP)*, ampliado para uso operativo.
