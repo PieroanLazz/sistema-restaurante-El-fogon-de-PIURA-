@@ -4,11 +4,13 @@ Sistema web completo para operar un restaurante real: **carta digital con pedido
 
 Desarrollado con **Spring Boot 3.3.5**, **Spring Security 6**, **Thymeleaf**, **Bootstrap 5**, **Spring Data JPA**, **Flyway** e **iText 7** sobre **MySQL/MariaDB**. Mantiene la identidad visual y la estructura del proyecto original del curso *Marcos de Desarrollo Web (UTP)*, ampliado para uso operativo.
 
+Su interfaz usa el tema *Cálido premium* (tipografías **Fraunces** + **Plus Jakarta Sans**, paleta brasa/dorado/crema) con **navegación lateral** estilo panel profesional: sidebar fijo en PC y menú deslizante en celular/tablet.
+
 ---
 
 ## 1. Requisitos
 
-- **JDK 17 o superior** (probado con Java 21)
+- **JDK 17 o superior** (probado con Java 21). En esta máquina ya está instalado **Eclipse Temurin JDK 21** en `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`, con `JAVA_HOME` configurado a nivel de usuario; `iniciar.bat` además lo detecta automáticamente.
 - **MySQL 8.x o MariaDB 10.x** (XAMPP sirve para desarrollo local)
 - **Maven** incluido vía wrapper (`mvnw.cmd` / `./mvnw`)
 - Opcional: **Docker + Docker Compose** para levantar todo con un comando
@@ -22,19 +24,23 @@ Desarrollado con **Spring Boot 3.3.5**, **Spring Security 6**, **Thymeleaf**, **
 Haz doble clic en `iniciar.bat` (o ejecútalo desde `cmd`). El script:
 
 1. Verifica que MySQL escuche en el puerto 3306; si no, intenta iniciarlo desde XAMPP (`C:\xampp\mysql\bin\mysqld.exe`).
-2. Usa tu `JAVA_HOME` si existe y es válido; si no, busca `java` en el `PATH`.
-3. Ejecuta `mvnw.cmd spring-boot:run`.
+2. Busca un JDK 17+: usa tu `JAVA_HOME` si es válido; si no, detecta solo un JDK de **Eclipse Adoptium (Temurin)** instalado; si no, busca `java` en el `PATH`.
+3. Elige el puerto automáticamente: usa **8080** si está libre; si está ocupado por otro programa, usa **8091**.
+4. Ejecuta `mvnw.cmd spring-boot:run`.
 
-Luego abre **http://localhost:8080**.
+Luego abre la URL que te indica la consola: **http://localhost:8080** o **http://localhost:8091** (si el 8080 estaba ocupado).
 
 > En el primer arranque Flyway crea las tablas en la base de datos `el_fogon_piura` (la crea vacía si no existe) y carga la configuración, mesas, cupones y platos de ejemplo si la BD está nueva.
 
 ### Opción B — Maven desde PowerShell
 
 ```powershell
-$env:JAVA_HOME = "C:\ruta\a\tu\jdk-17"   # ajústalo a tu instalación
+# En esta máquina el JDK 21 (Temurin) ya está instalado:
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot"
 .\mvnw.cmd spring-boot:run
 ```
+
+> Si el puerto 8080 está ocupado por otro programa, agrega antes `$env:PORT = "8091"`.
 
 ### Opción C — Docker Compose (aplicación + MySQL 8.4)
 
@@ -154,6 +160,13 @@ Todas se pueden definir en el entorno o en un archivo `.env` junto a `docker-com
 | **Usuarios / Perfil** | `/usuarios`, `/perfil` | Cuentas del personal con rol y estado; cambio de contraseña propio. |
 | **Configuración** | `/configuracion` | Datos del negocio: razón social, RUC, dirección, teléfono, correo, moneda, IGV, costo de envío, series de boleta/factura, mensaje de pie. |
 | **Reportes** | `/reportes/ventas`, `/reportes/ventas.csv` | Ventas por rango: indicadores, por día, modalidad, método de pago, top platos y detalle; exportación CSV. |
+
+### Navegación y tema visual (interfaz renovada)
+
+- **Escritorio (PC):** barra lateral fija con la marca, secciones *Operación* y *Administración* (según rol) y la tarjeta de cuenta al pie, con menú desplegable (mi perfil, carta pública, carrito y cerrar sesión).
+- **Celular/tablet:** barra superior delgada con botón de menú ☰ que desliza el mismo menú lateral, más el icono del carrito con su contador.
+- **Tema "Cálido premium"** (`src/main/resources/static/css/fogon.css`): paleta brasa/algarrobo/arena/tinta, tipografías Fraunces (títulos) y Plus Jakarta Sans (texto), tarjetas y botones con degradados y sombras suaves, y favicon 🔥.
+- Bootstrap, Bootstrap Icons y las fuentes se cargan por CDN (jsdelivr / Google Fonts): la primera carga necesita internet.
 
 ---
 
@@ -320,7 +333,8 @@ el-fogon-web/
 
 ## 12. Solución rápida de problemas
 
-- **`Port 8080 was already in use`**: usa `PORT=8091` (o `docker compose` con `APP_PORT=8091`).
+- **`Port 8080 was already in use`**: `iniciar.bat` ya lo resuelve solo (cambia a 8091 automáticamente). Si ejecutas Maven a mano, define `$env:PORT="8091"` (o `docker compose` con `APP_PORT=8091`).
+- **`JAVA_HOME not found` / no encuentra Java**: usa `iniciar.bat` (detecta el JDK de Temurin instalado) o define `JAVA_HOME` apuntando a `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`.
 - **`Access denied for user`**: revisa `DB_USER`/`DB_PASSWORD`; en XAMPP el usuario suele ser `root` sin contraseña.
 - **`No hay una caja abierta`**: entra a `/caja` y abre una sesión con el monto inicial antes de cobrar.
 - **No aparecen los usuarios demo**: solo se crean si `SEED_STAFF=true` y la tabla `usuario` está vacía.
